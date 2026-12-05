@@ -143,7 +143,7 @@ function MemberDetails() {
           <div className="w-28 h-28 sm:w-32 sm:h-32 mx-auto relative p-1 rounded-full bg-gradient-to-tr from-[#B8860B] via-[#EEDC82] to-[#D4AF37] shadow-xl">
             <div className="w-full h-full rounded-full overflow-hidden bg-[var(--bg-card)] p-0.5">
               {member?.foto || member?.foto_url ? (
-                <img
+                <img loading="lazy" decoding="async"
                   src={member.foto || member.foto_url}
                   alt={member?.nombre_completo || "Integrante"}
                   className="w-full h-full rounded-full object-cover"

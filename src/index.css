@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -421,4 +420,49 @@ option {
 
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+
+/* ================================================================
+   MOBILE-FIRST: ajustes globales para todos los teléfonos
+   ================================================================ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* iOS < 16 no soporta overflow-x: clip */
+@supports not (overflow-x: clip) {
+  body { overflow-x: hidden; }
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+}
+
+/* Inputs de fecha/hora en iOS: respetar el ancho del contenedor */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Botones y enlaces: área táctil cómoda */
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+
+/* Teléfonos pequeños (iPhone SE, Android compactos) */
+@media (max-width: 380px) {
+  .title-professional.text-3xl,
+  h1.text-3xl {
+    font-size: 1.6rem;
+  }
+  .rounded-\[30px\] {
+    border-radius: 22px;
+  }
 }

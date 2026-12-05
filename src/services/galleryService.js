@@ -77,10 +77,10 @@ export function validateImageFile(file) {
  * Optimiza una imagen en el navegador usando Canvas sin bloquear el hilo principal.
  * Reduce el peso de fotos pesadas de iPhone/Android conservando excelente nitidez.
  */
-export async function optimizeImageFile(file, maxDimension = 1920, quality = 0.84) {
+export async function optimizeImageFile(file, maxDimension = 1920, quality = 0.84, skipBelowBytes = 550 * 1024, forceJpeg = false) {
   try {
-    // Si el archivo ya es ligero (< 550 KB), no hace falta recomprimirlo
-    if (file.size <= 550 * 1024) {
+    // Si el archivo ya es ligero, no hace falta recomprimirlo
+    if (file.size <= skipBelowBytes) {
       return file
     }
 
@@ -122,10 +122,15 @@ export async function optimizeImageFile(file, maxDimension = 1920, quality = 0.8
 
     ctx.imageSmoothingEnabled = true
     ctx.imageSmoothingQuality = "high"
+    if (forceJpeg) {
+      // Fondo blanco para PNG con transparencia al convertir a JPG
+      ctx.fillStyle = "#ffffff"
+      ctx.fillRect(0, 0, width, height)
+    }
     ctx.drawImage(imageSource, 0, 0, width, height)
 
     const isPng = file.type === "image/png"
-    const outputType = isPng && file.size < 1.5 * 1024 * 1024 ? "image/png" : "image/jpeg"
+    const outputType = !forceJpeg && isPng && file.size < 1.5 * 1024 * 1024 ? "image/png" : "image/jpeg"
 
     const blob = await new Promise((resolve) =>
       canvas.toBlob((b) => resolve(b), outputType, quality)

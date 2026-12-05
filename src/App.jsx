@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, useLocation } from "react-router-dom"
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, lazy, Suspense } from "react"
 import { Toaster, toast } from "react-hot-toast"
 import { AnimatePresence, motion } from "framer-motion"
 import { Loader2 } from "lucide-react"
@@ -11,27 +11,44 @@ import { PwaProvider } from "./context/PwaContext"
 import InstallModal from "./components/pwa/InstallModal"
 import OfflineBanner from "./components/pwa/OfflineBanner"
 
-import EditProfile from "./pages/EditProfile"
-import Login from "./pages/Login"
-import ForcePasswordChange from "./pages/ForcePasswordChange"
-import Dashboard from "./pages/Dashboard"
-import MemberDetails from "./pages/MemberDetails"
-import MemberCard from "./pages/MemberCard"
-import Activities from "./pages/Activities"
-import Finance from "./pages/Finance"
-import Profile from "./pages/Profile"
-import Notices from "./pages/Notices"
-import Members from "./pages/Members"
-import Gallery from "./pages/Gallery"
-import Settings from "./pages/Settings"
-import HojaCantos from "./pages/HojaCantos"
+const EditProfile = lazy(() => import("./pages/EditProfile"))
+const Login = lazy(() => import("./pages/Login"))
+const ForcePasswordChange = lazy(() => import("./pages/ForcePasswordChange"))
+const Dashboard = lazy(() => import("./pages/Dashboard"))
+const MemberDetails = lazy(() => import("./pages/MemberDetails"))
+const MemberCard = lazy(() => import("./pages/MemberCard"))
+const Activities = lazy(() => import("./pages/Activities"))
+const Finance = lazy(() => import("./pages/Finance"))
+const Profile = lazy(() => import("./pages/Profile"))
+const Notices = lazy(() => import("./pages/Notices"))
+const Members = lazy(() => import("./pages/Members"))
+const Gallery = lazy(() => import("./pages/Gallery"))
+const Settings = lazy(() => import("./pages/Settings"))
+const HojaCantos = lazy(() => import("./pages/HojaCantos"))
 import { supabase } from "./lib/supabase"
+
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <Loader2 className="animate-spin text-[#D4AF37]" size={26} />
+    </div>
+  )
+}
 
 function AppContent() {
   const [user, setUser] = useState(null)
   const [authChecking, setAuthChecking] = useState(true)
   // Pantalla de bienvenida animada: se inicia en true al abrir la aplicación
-  const [showSplash, setShowSplash] = useState(true)
+  // Solo se muestra una vez por sesión del navegador (no en cada recarga)
+  const [showSplash, setShowSplash] = useState(() => {
+    try {
+      if (sessionStorage.getItem("vyc_splash_shown")) return false
+      sessionStorage.setItem("vyc_splash_shown", "1")
+    } catch {
+      /* almacenamiento no disponible */
+    }
+    return true
+  })
   const { theme } = useTheme()
   const location = useLocation()
   const isDark = theme === "dark"
@@ -104,7 +121,7 @@ function AppContent() {
   useEffect(() => {
     const safetyTimer = setTimeout(() => {
       setShowSplash(false)
-    }, 3200)
+    }, 1500)
 
     const checkInitialSession = async () => {
       try {
@@ -197,6 +214,7 @@ function AppContent() {
         transition={pageTransition}
         style={{ width: "100%", minHeight: "100%" }}
       >
+        <Suspense fallback={<PageLoader />}>
         <Routes location={location} key={location.pathname}>
           {/* Ruta de Inicio de Sesión */}
           <Route
@@ -269,6 +287,7 @@ function AppContent() {
             }
           />
         </Routes>
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   )

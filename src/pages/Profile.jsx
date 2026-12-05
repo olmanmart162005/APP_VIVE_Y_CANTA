@@ -83,7 +83,7 @@ function Profile() {
           <div className="w-28 h-28 sm:w-32 sm:h-32 mx-auto relative p-1 rounded-full bg-gradient-to-tr from-[#B8860B] via-[#EEDC82] to-[#D4AF37] shadow-xl">
             <div className="w-full h-full rounded-full overflow-hidden bg-[var(--bg-card)] p-0.5">
               {user?.foto ? (
-                <img
+                <img loading="lazy" decoding="async"
                   src={user.foto}
                   alt={user?.nombre_completo || "Foto de perfil"}
                   className="w-full h-full rounded-full object-cover"

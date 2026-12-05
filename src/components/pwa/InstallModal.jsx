@@ -36,7 +36,7 @@ export default function InstallModal() {
 
           <div className="relative w-16 h-16 mx-auto mb-3">
             <div className="absolute inset-0 rounded-2xl bg-[var(--gold)]/20 blur-md animate-pulse" />
-            <img
+            <img loading="lazy" decoding="async"
               src={logoImg}
               alt="Coro Vive y Canta"
               className="relative w-16 h-16 rounded-2xl object-cover border border-[var(--gold)] shadow-lg"

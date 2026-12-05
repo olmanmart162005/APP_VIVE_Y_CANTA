@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { Camera, ArrowLeft, Loader2, Save } from "lucide-react"
 import { toast } from "react-hot-toast"
 import { supabase } from "../lib/supabase"
+import { optimizeImageFile } from "../services/galleryService"
 
 function EditProfile() {
   const navigate = useNavigate()
@@ -109,8 +110,13 @@ function EditProfile() {
   const uploadPhoto = async (e) => {
     try {
       setUploading(true)
-      const file = e.target.files[0]
+      let file = e.target.files[0]
       if (!file) return
+      try {
+        file = await optimizeImageFile(file, 512, 0.82, 150 * 1024)
+      } catch (optErr) {
+        console.warn(optErr)
+      }
 
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
@@ -122,7 +128,7 @@ function EditProfile() {
 
       const { error: uploadError } = await supabase.storage
         .from("profiles")
-        .upload(fileName, file, { upsert: true })
+        .upload(fileName, file, { upsert: true, cacheControl: "31536000", contentType: file.type || "image/jpeg" })
 
       if (uploadError) throw uploadError
 
@@ -217,7 +223,7 @@ function EditProfile() {
           <label className="relative cursor-pointer group">
             <div className="w-28 h-28 sm:w-32 sm:h-32 relative p-1 rounded-full bg-gradient-to-tr from-[#B8860B] via-[#EEDC82] to-[#D4AF37] shadow-xl transition-transform group-hover:scale-[1.02]">
               <div className="w-full h-full rounded-full overflow-hidden bg-[var(--bg-card)] p-0.5 relative">
-                <img
+                <img loading="lazy" decoding="async"
                   src={preview || `https://ui-avatars.com/api/?name=${form.nombre_completo || "Usuario"}&background=1A1710&color=D4AF37`}
                   alt=""
                   className="w-full h-full rounded-full object-cover"

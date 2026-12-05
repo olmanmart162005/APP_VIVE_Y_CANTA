@@ -66,9 +66,25 @@ const CELEBRATIONS = [
 const EMPTY_FORM = Object.fromEntries(SECTION_CONFIG.map((s) => [s.key, ""]))
 const PERMISSION_DENIED_MESSAGE = "No tienes permisos para realizar esta acción."
 
+// Fecha local (YYYY-MM-DD) sin conversión a UTC
+function todayLocal() {
+  const d = new Date()
+  const pad = (n) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+// Interpreta "YYYY-MM-DD" como fecha local (evita que se muestre el día anterior)
+function parseLocalDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso))
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  return new Date(iso)
+}
+
 function formatDate(iso) {
   if (!iso) return ""
-  return new Date(iso).toLocaleDateString("es-HN", {
+  const d = parseLocalDate(iso)
+  if (isNaN(d.getTime())) return ""
+  return d.toLocaleDateString("es-HN", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -87,7 +103,7 @@ function HojaCantos() {
   const [celebrationFilter, setCelebrationFilter] = useState("todos")
   const [selectedRecord, setSelectedRecord] = useState(null)
 
-  const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10))
+  const [fecha, setFecha] = useState(todayLocal())
   const [hora, setHora] = useState("08:00")
   const [celebracion, setCelebracion] = useState("Misa Dominical")
   const [lugar, setLugar] = useState("")
@@ -124,7 +140,14 @@ function HojaCantos() {
               .order("orden", { ascending: true })
 
             if (!detailError) {
-              detailObject[item.id] = detailRows || []
+              // Hojas antiguas: un número guardado como texto libre se trata como número de canto
+              detailObject[item.id] = (detailRows || []).map((row) => {
+                const manual = String(row.texto_manual || "").trim()
+                if ((row.numero_canto === null || row.numero_canto === undefined) && /^\d+$/.test(manual)) {
+                  return { ...row, numero_canto: Number(manual), texto_manual: null }
+                }
+                return row
+              })
             }
           } catch (detailErr) {
             console.error(detailErr)
@@ -157,7 +180,7 @@ function HojaCantos() {
 
   const clearForm = () => {
     setEditingId(null)
-    setFecha(new Date().toISOString().slice(0, 10))
+    setFecha(todayLocal())
     setHora("08:00")
     setCelebracion("Misa Dominical")
     setLugar("")
@@ -336,8 +359,8 @@ function HojaCantos() {
 
     const payloads = detailEntries.map((section) => {
       const value = (fields[section.key] || "").trim()
-      // Solo guardar como número si el campo es numérico Y el valor es puramente dígitos
-      const isPurelyNumeric = section.type === "numeric" && /^\d+$/.test(value)
+      // Si el valor es solo dígitos se guarda como número de canto (también en campos de texto libre)
+      const isPurelyNumeric = /^\d+$/.test(value)
       const orden = SECTION_CONFIG.findIndex((s) => s.key === section.key) + 1
 
       return {
@@ -370,8 +393,8 @@ function HojaCantos() {
     setSaving(true)
 
     const payload = {
-      fecha,
-      hora,
+      fecha: String(fecha).slice(0, 10),
+      hora: String(hora).slice(0, 5),
       celebracion: celebracion.trim(),
       lugar: lugar.trim(),
       observaciones: observaciones.trim(),
@@ -397,7 +420,7 @@ function HojaCantos() {
       await loadRecords()
     } catch (error) {
       console.error(error)
-      toast.error("No se pudo guardar la hoja")
+      toast.error(`No se pudo guardar la hoja${error?.message ? `: ${error.message}` : ""}`)
     } finally {
       setSaving(false)
     }
@@ -408,7 +431,7 @@ function HojaCantos() {
 
     setEditingId(item.id)
     setFecha(item.fecha || "")
-    setHora(item.hora || "08:00")
+    setHora(item.hora ? String(item.hora).slice(0, 5) : "08:00")
     setCelebracion(item.celebracion || "Misa Dominical")
     setLugar(item.lugar || "")
     setObservaciones(item.observaciones || "")
@@ -439,7 +462,7 @@ function HojaCantos() {
 
     setEditingId(null)
     setFecha(item.fecha || "")
-    setHora(item.hora || "08:00")
+    setHora(item.hora ? String(item.hora).slice(0, 5) : "08:00")
     setCelebracion(item.celebracion || "Misa Dominical")
     setLugar(item.lugar || "")
     setObservaciones(item.observaciones || "")
@@ -730,11 +753,11 @@ function HojaCantos() {
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="space-y-1 block">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block ml-1">Fecha</span>
-                      <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} className="input-premium h-11 w-full" />
+                      <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} className="input-premium h-11 w-full min-w-0 appearance-none" style={{ WebkitAppearance: "none" }} />
                     </label>
                     <label className="space-y-1 block">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block ml-1">Hora</span>
-                      <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} className="input-premium h-11 w-full" />
+                      <input type="time" value={hora} onChange={(e) => setHora(e.target.value)} className="input-premium h-11 w-full min-w-0 appearance-none" style={{ WebkitAppearance: "none" }} />
                     </label>
                   </div>
 
@@ -860,10 +883,10 @@ function HojaCantos() {
                   </div>
 
                   <div className="mt-4 flex gap-2">
-                    <button onClick={clearForm} className="btn-secondary flex-1 py-3 text-xs cursor-pointer">
+                    <button type="button" onClick={clearForm} className="btn-secondary flex-1 py-3 text-xs cursor-pointer">
                       Cancelar
                     </button>
-                    <button onClick={handleSave} disabled={saving} className="btn-primary flex-[2] py-3 text-xs cursor-pointer">
+                    <button type="button" onClick={handleSave} disabled={saving} className="btn-primary flex-[2] py-3 text-xs cursor-pointer">
                       {saving ? "Guardando…" : editingId ? "Actualizar Hoja" : "Guardar Hoja de Cantos"}
                     </button>
                   </div>
@@ -962,7 +985,7 @@ function HojaCantos() {
                         </p>
                       </div>
                       <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)] px-3 py-2 text-right text-xs text-[var(--text-secondary)]">
-                        <div className="font-bold text-[var(--text-primary)]">{item.hora || "--:--"}</div>
+                        <div className="font-bold text-[var(--text-primary)]">{item.hora ? String(item.hora).slice(0, 5) : "--:--"}</div>
                         <div className="font-bold text-[#D4AF37] text-[10px] uppercase mt-0.5">{details.length} cantos</div>
                       </div>
                     </div>

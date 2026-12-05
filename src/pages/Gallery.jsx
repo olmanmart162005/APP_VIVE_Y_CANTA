@@ -1565,7 +1565,7 @@ function Gallery() {
               <div className="p-3.5 rounded-2xl bg-[var(--bg-muted)]/60 border border-[var(--border-color)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   {createForm.coverPreview ? (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={createForm.coverPreview}
                       alt="Portada personalizada"
                       className="w-12 h-12 rounded-xl object-cover border border-[#D4AF37]"
@@ -1696,7 +1696,7 @@ function Gallery() {
                           }`}
                         >
                           <div className="relative aspect-video w-full bg-black">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={item.preview}
                               alt={item.name}
                               className="w-full h-full object-cover"
@@ -1935,7 +1935,7 @@ function Gallery() {
                       className="rounded-xl overflow-hidden border border-[var(--border-color)] bg-[var(--bg-muted)]"
                     >
                       <div className="relative aspect-video bg-black">
-                        <img src={item.preview} alt={item.name} className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={item.preview} alt={item.name} className="w-full h-full object-cover" />
                         {!uploading && (
                           <button
                             type="button"
@@ -2106,7 +2106,7 @@ function Gallery() {
 
                 {editForm.newCoverPreview ? (
                   <div className="relative rounded-2xl overflow-hidden aspect-video border border-[#D4AF37]">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={editForm.newCoverPreview}
                       alt="Nueva portada"
                       className="w-full h-full object-cover"
@@ -2136,7 +2136,7 @@ function Gallery() {
                               : "border-transparent opacity-70 hover:opacity-100"
                           }`}
                         >
-                          <img src={photo.imagen_url} alt="" className="w-full h-full object-cover" />
+                          <img loading="lazy" decoding="async" src={photo.imagen_url} alt="" className="w-full h-full object-cover" />
                           {isSelected && (
                             <div className="absolute inset-0 bg-[#D4AF37]/25 flex items-center justify-center">
                               <span className="p-1 rounded-full bg-[#D4AF37] text-[#111111]">
@@ -2242,7 +2242,7 @@ function Gallery() {
       {photoToDelete && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
           <div className="bg-[var(--bg-card)] border border-[var(--border-color)] w-full max-w-sm rounded-[28px] p-6 shadow-2xl text-center space-y-4">
-            <img
+            <img loading="lazy" decoding="async"
               src={photoToDelete.imagen_url}
               alt=""
               className="w-24 h-24 rounded-2xl object-cover mx-auto border border-[var(--border-color)]"
@@ -2379,7 +2379,7 @@ function Gallery() {
               </button>
             )}
 
-            <img
+            <img loading="lazy" decoding="async"
               src={currentLightboxPhoto.imagen_url}
               alt={currentLightboxPhoto.nombre_archivo}
               onClick={(e) => e.stopPropagation()}
@@ -2504,7 +2504,7 @@ function Gallery() {
             )}
 
             <div className="rounded-2xl overflow-hidden bg-black border border-white/15 p-2">
-              <img
+              <img loading="lazy" decoding="async"
                 src={iosSaveModalData.blobUrl || iosSaveModalData.photo?.imagen_url}
                 alt={iosSaveModalData.fileName}
                 className="max-h-[46vh] w-auto mx-auto object-contain rounded-xl select-auto"

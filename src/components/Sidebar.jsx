@@ -58,7 +58,7 @@ function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
       <div className="px-4 h-16 shrink-0 flex items-center justify-between border-b border-[var(--border-color)]">
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative shrink-0">
-            <img
+            <img loading="lazy" decoding="async"
               src={logoImg}
               alt="Coro Vive y Canta"
               className="w-9 h-9 rounded-full object-cover border border-[var(--gold)]/40 shadow-sm"

@@ -179,7 +179,7 @@ function Login({ user }) {
                   : "bg-[#FFFFFF] border-[#BFA15A]/60"
               }`}
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={logo}
                 alt="Logotipo Oficial Coro Vive y Canta"
                 className="w-full h-full object-contain filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]"

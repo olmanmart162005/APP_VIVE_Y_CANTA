@@ -261,7 +261,7 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
                 isDark ? "bg-[#181818] border-[#111111]" : "bg-[#FFFFFF] border-[#BFA15A]"
               }`}
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={logo}
                 alt="Coro Vive y Canta"
                 className="w-full h-full object-contain"

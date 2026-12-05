@@ -28,6 +28,7 @@ import {
   KeyRound,
   IdCard,
   Mail,
+  ImageDown,
 } from "lucide-react"
 import { toast } from "react-hot-toast"
 
@@ -49,6 +50,7 @@ import {
   deactivateMemberAccount,
   deleteMemberAccountSafely,
   countActiveAdmins,
+  compressExistingMemberPhotos,
 } from "../services/memberService"
 
 // =============================================================================
@@ -227,7 +229,7 @@ function ModalAgregarIntegrante({ onClose, onSuccess, members }) {
             >
               <div className="w-full h-full rounded-full overflow-hidden bg-[var(--bg-card)] flex items-center justify-center">
                 {photoPreview ? (
-                  <img src={photoPreview} alt="Vista previa" className="w-full h-full object-cover" />
+                  <img loading="lazy" decoding="async" src={photoPreview} alt="Vista previa" className="w-full h-full object-cover" />
                 ) : (
                   <Avatar
                     name={`${form.nombres} ${form.apellidos}`.trim() || "Nuevo Integrante"}
@@ -742,7 +744,7 @@ function ModalEditarIntegrante({ member, currentUser, members, onClose, onSaved 
             >
               <div className="w-16 h-16 rounded-full overflow-hidden bg-[var(--bg-card)]">
                 {photoPreview ? (
-                  <img src={photoPreview} alt="" className="w-full h-full object-cover" />
+                  <img loading="lazy" decoding="async" src={photoPreview} alt="" className="w-full h-full object-cover" />
                 ) : (
                   <Avatar
                     name={member?.nombre_completo || "Integrante"}
@@ -1254,6 +1256,43 @@ function Members() {
     }
   }
 
+  const [optimizingPhotos, setOptimizingPhotos] = useState(false)
+
+  const handleOptimizePhotos = async () => {
+    if (optimizingPhotos) return
+    const withPhoto = members.filter((m) => m.foto || m.foto_url)
+    if (!withPhoto.length) {
+      toast("No hay fotografías para optimizar.")
+      return
+    }
+    const ok = window.confirm(
+      `Se revisarán ${withPhoto.length} fotografías de integrantes y las pesadas se reducirán para que carguen más rápido.\n\nNo cierres esta pantalla mientras se procesan. ¿Continuar?`
+    )
+    if (!ok) return
+
+    setOptimizingPhotos(true)
+    const toastId = toast.loading("Preparando optimización de fotos…")
+    try {
+      const result = await compressExistingMemberPhotos(withPhoto, ({ index, total, name }) => {
+        toast.loading(`Optimizando foto ${index} de ${total}: ${name}`, { id: toastId })
+      })
+      const savedMb = (result.savedBytes / (1024 * 1024)).toFixed(1)
+      toast.success(
+        `Listo: ${result.optimized} optimizadas, ${result.skipped} ya eran ligeras${
+          result.failed ? `, ${result.failed} con error` : ""
+        }. Ahorro: ${savedMb} MB`,
+        { id: toastId, duration: 7000 }
+      )
+      if (result.errors.length) console.warn("Fotos con error:", result.errors)
+      await loadMembers()
+    } catch (err) {
+      console.error(err)
+      toast.error("No se pudo completar la optimización de fotos", { id: toastId })
+    } finally {
+      setOptimizingPhotos(false)
+    }
+  }
+
   const loadMembers = async () => {
     try {
       setLoading(true)
@@ -1446,6 +1485,18 @@ function Members() {
                   <span>Agregar Integrante</span>
                 </button>
               )}
+
+              {isAdmin && (
+                <button
+                  onClick={handleOptimizePhotos}
+                  disabled={optimizingPhotos}
+                  title="Reducir el peso de las fotos ya subidas para que carguen más rápido"
+                  className="px-4 py-3.5 rounded-2xl bg-[var(--bg-card)] hover:bg-[var(--bg-muted)] text-[var(--gold)] border border-[#D4AF37]/40 font-extrabold text-xs uppercase tracking-wider inline-flex items-center gap-2 shadow-xl transition-all duration-200 disabled:opacity-60 cursor-pointer"
+                >
+                  {optimizingPhotos ? <Loader2 size={16} className="animate-spin" /> : <ImageDown size={16} />}
+                  <span className="hidden sm:inline">{optimizingPhotos ? "Optimizando…" : "Optimizar fotos"}</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -1568,7 +1619,7 @@ function Members() {
                           <div className="p-0.5 rounded-2xl bg-gradient-to-tr from-[#9A7209] via-[#EEDC82] to-[#D4AF37]">
                             <div className="rounded-[14px] overflow-hidden bg-[var(--bg-card)] p-px">
                               {member.foto || member.foto_url ? (
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={member.foto || member.foto_url}
                                   alt={member.nombre_completo}
                                   className="w-14 h-14 rounded-[13px] object-cover group-hover:scale-105 transition-transform duration-300"
@@ -1695,7 +1746,7 @@ function Members() {
                 <div className="shrink-0 p-0.5 rounded-2xl bg-black/20">
                   <div className="rounded-[14px] overflow-hidden bg-[#181818] p-px">
                     {selectedMember.foto || selectedMember.foto_url ? (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={selectedMember.foto || selectedMember.foto_url}
                         alt={selectedMember.nombre_completo}
                         className="w-[72px] h-[72px] rounded-[13px] object-cover"

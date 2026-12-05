@@ -26,14 +26,14 @@ export default function SplashScreen({ onFinish }) {
           clearInterval(interval)
           return 100
         }
-        return prev + 4
+        return prev + 10
       })
     }, 80)
 
     // Finalizar splash tras completar carga (aprox 2.4s)
     const timer = setTimeout(() => {
       if (onFinish) onFinish()
-    }, 2450)
+    }, 1000)
 
     return () => {
       clearInterval(interval)

@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase"
+import { optimizeImageFile } from "./galleryService"
 
 export const SHARED_LEGACY_PASSWORD = "Viveycanta2026@"
 export const AUTH_DOMAIN = "viveycanta.app"
@@ -152,6 +153,13 @@ export async function uploadMemberProfilePhoto(file, identifier = "member") {
     throw new Error("La fotografía no debe superar los 10 MB.")
   }
 
+  // Reducir la foto (avatar) para que cargue rápido en la lista de integrantes
+  try {
+    file = await optimizeImageFile(file, 512, 0.82, 150 * 1024, true)
+  } catch (optErr) {
+    console.warn("No se pudo optimizar la foto, se sube original:", optErr)
+  }
+
   const ext = (file.name?.split(".").pop() || "jpg").toLowerCase()
   const safeId = String(identifier).replace(/[^a-zA-Z0-9_-]/g, "") || "integrante"
   const fileName = `perfil-${safeId}-${Date.now()}.${ext}`
@@ -159,7 +167,7 @@ export async function uploadMemberProfilePhoto(file, identifier = "member") {
   const { error: uploadError } = await supabase.storage
     .from("profiles")
     .upload(fileName, file, {
-      cacheControl: "3600",
+      cacheControl: "31536000",
       upsert: true,
     })
 
@@ -582,4 +590,87 @@ export async function deleteMemberAccountSafely({ member, currentUser, existingM
   }
 
   return true
+}
+
+
+/**
+ * Comprime en lote las fotos de perfil YA SUBIDAS (sin volver a subirlas a mano).
+ * Por cada integrante: descarga su foto, la reduce a 512 px JPG, sube la versión
+ * ligera, actualiza el perfil y, solo si todo salió bien, borra la foto pesada.
+ */
+const PROFILE_PHOTO_LIGHT_BYTES = 150 * 1024
+const PROFILES_BUCKET_MARKER = "/storage/v1/object/public/profiles/"
+
+export async function compressExistingMemberPhotos(members = [], onProgress) {
+  const targets = (members || []).filter((m) => m?.id && (m.foto || m.foto_url))
+  const summary = { total: targets.length, optimized: 0, skipped: 0, failed: 0, savedBytes: 0, errors: [] }
+
+  for (let i = 0; i < targets.length; i++) {
+    const member = targets[i]
+    const name = member.nombre_completo || member.usuario || "Integrante"
+    const oldUrl = member.foto || member.foto_url
+    onProgress?.({ index: i + 1, total: targets.length, name })
+
+    try {
+      const response = await fetch(oldUrl, { cache: "no-store" })
+      if (!response.ok) throw new Error(`No se pudo descargar (${response.status})`)
+      const blob = await response.blob()
+
+      if (blob.size <= PROFILE_PHOTO_LIGHT_BYTES) {
+        summary.skipped++
+        continue
+      }
+
+      const original = new File([blob], "foto.jpg", { type: blob.type || "image/jpeg" })
+      const optimized = await optimizeImageFile(original, 512, 0.82, 0, true)
+      if (!optimized || optimized.size >= blob.size) {
+        summary.skipped++
+        continue
+      }
+
+      const safeId = String(member.usuario || member.id).replace(/[^a-zA-Z0-9_-]/g, "") || "integrante"
+      const fileName = `perfil-${safeId}-opt-${Date.now()}.jpg`
+      const { error: uploadError } = await supabase.storage
+        .from("profiles")
+        .upload(fileName, optimized, { cacheControl: "31536000", upsert: true, contentType: "image/jpeg" })
+      if (uploadError) throw new Error(uploadError.message)
+
+      const { data: urlData } = supabase.storage.from("profiles").getPublicUrl(fileName)
+      const newUrl = urlData?.publicUrl
+      if (!newUrl) throw new Error("No se obtuvo la URL de la nueva foto")
+
+      const { data: updatedRows, error: updateError } = await supabase
+        .from("profiles")
+        .update({ foto: newUrl, foto_url: newUrl })
+        .eq("id", member.id)
+        .select("id")
+
+      if (updateError || !updatedRows?.length) {
+        // No se pudo guardar en el perfil: quitar la copia nueva y conservar la original
+        await supabase.storage.from("profiles").remove([fileName])
+        throw new Error(updateError?.message || "Sin permiso para actualizar el perfil")
+      }
+
+      // Borrar la foto pesada anterior solo si vive en el bucket "profiles"
+      const markerIndex = String(oldUrl).indexOf(PROFILES_BUCKET_MARKER)
+      if (markerIndex !== -1) {
+        const oldPath = decodeURIComponent(
+          String(oldUrl).slice(markerIndex + PROFILES_BUCKET_MARKER.length).split("?")[0]
+        )
+        if (oldPath && oldPath !== fileName) {
+          const { error: removeError } = await supabase.storage.from("profiles").remove([oldPath])
+          if (removeError) console.warn("No se pudo borrar la foto anterior:", removeError.message)
+        }
+      }
+
+      summary.optimized++
+      summary.savedBytes += blob.size - optimized.size
+    } catch (err) {
+      console.error(`Error optimizando foto de ${name}:`, err)
+      summary.failed++
+      summary.errors.push(`${name}: ${err?.message || err}`)
+    }
+  }
+
+  return summary
 }

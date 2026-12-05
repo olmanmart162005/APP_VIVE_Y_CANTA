@@ -68,9 +68,9 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[var(--bg-navbar)] border-b border-[var(--border-color)] transition-colors duration-200 shadow-xs pt-[env(safe-area-inset-top,0px)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Hamburger (mobile) or Collapse Toggle (desktop) + Brand/Section */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
           {/* Mobile hamburger */}
           <button
             onClick={onToggleMobileMenu}
@@ -92,13 +92,13 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
 
           {/* Logo on mobile / Title on desktop */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <img
+            <img loading="lazy" decoding="async"
               src={logoImg}
               alt="Logo"
               className="w-8 h-8 rounded-full object-cover lg:hidden border border-[var(--gold)]/30 shrink-0"
             />
-            <div className="min-w-0">
-              <h2 className="title-professional text-base sm:text-lg font-bold text-[var(--text-primary)] leading-tight tracking-tight truncate max-w-[140px] xs:max-w-[200px] sm:max-w-none">
+            <div className="min-w-0 flex-1">
+              <h2 className="title-professional text-base sm:text-lg font-bold text-[var(--text-primary)] leading-tight tracking-tight truncate whitespace-nowrap overflow-hidden text-ellipsis">
                 {getSectionTitle()}
               </h2>
               <p className="hidden sm:block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -109,17 +109,17 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
         </div>
 
         {/* Right: Install Button, Theme Toggle, User Profile */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* BOTÓN INSTALAR PWA SI NO ESTÁ INSTALADA */}
           {!isInstalled && (
             <button
               onClick={promptInstall}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[var(--gold)]/15 text-[var(--gold)] hover:bg-[var(--gold)]/25 border border-[var(--gold)]/35 text-xs font-bold transition-all shadow-xs cursor-pointer group"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-2xl bg-[var(--gold)]/15 text-[var(--gold)] hover:bg-[var(--gold)]/25 border border-[var(--gold)]/35 text-xs font-bold transition-all shadow-xs cursor-pointer group"
               title="Instalar Coro Vive y Canta"
             >
               <Download size={14} className="text-[var(--gold)] group-hover:scale-110 transition-transform" />
               <span className="hidden sm:inline">Instalar App</span>
-              <span className="sm:hidden">Instalar</span>
+              <span className="hidden min-[400px]:inline sm:hidden">Instalar</span>
             </button>
           )}
 
@@ -127,7 +127,7 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
           <button
             type="button"
             onClick={toggleTheme}
-            className="relative p-2.5 rounded-2xl bg-[var(--bg-muted)] hover:bg-[var(--border-color)]/50 text-[var(--text-primary)] border border-[var(--border-color)] transition-all duration-300 shadow-sm hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center group"
+            className="relative p-2 sm:p-2.5 rounded-2xl bg-[var(--bg-muted)] hover:bg-[var(--border-color)]/50 text-[var(--text-primary)] border border-[var(--border-color)] transition-all duration-300 shadow-sm hover:scale-105 active:scale-95 cursor-pointer flex items-center justify-center group"
             aria-label={theme === "dark" ? "Cambiar a Modo Claro" : "Cambiar a Modo Oscuro"}
             title={theme === "dark" ? "Activar Modo Claro" : "Activar Modo Oscuro"}
           >
@@ -156,7 +156,7 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
             >
               <div className="w-8 h-8 rounded-full overflow-hidden bg-[var(--bg-surface)] border border-[var(--gold)]/40 p-0.5">
                 {user?.foto ? (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={user.foto}
                     alt={user.nombre_completo || "Usuario"}
                     className="w-full h-full rounded-full object-cover"

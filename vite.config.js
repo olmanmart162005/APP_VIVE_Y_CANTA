@@ -65,6 +65,8 @@ export default defineConfig({
 
       workbox: {
         globPatterns: ["**/*.{js,css,html,png,svg,ico,woff2}"],
+        // No precachear imágenes de tiendas (solo sirven para publicar la app)
+        globIgnores: ["**/appstore-images/**", "**/android/**", "**/ios/**", "**/windows/**", "**/windows11/**"],
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
@@ -82,7 +84,7 @@ export default defineConfig({
             options: {
               cacheName: "supabase-public-images",
               expiration: {
-                maxEntries: 60,
+                maxEntries: 300,
                 maxAgeSeconds: 7 * 24 * 60 * 60, // 7 días
               },
             },
