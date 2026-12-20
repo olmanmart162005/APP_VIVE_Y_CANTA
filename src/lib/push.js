@@ -13,10 +13,11 @@ const esInstalada = () =>
  * "sin-configurar" | "no-soportado" | "instalar-ios" | "bloqueado" | "activo" | "inactivo"
  */
 export async function estadoNotificaciones() {
-  if (!VAPID_PUBLIC_KEY) return "sin-configurar"
   if (esIOS() && !esInstalada()) return "instalar-ios"
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "no-soportado"
+  if (!("Notification" in window)) return "no-soportado"
   if (Notification.permission === "denied") return "bloqueado"
+  // Sin servidor de envío configurado: basta el permiso (avisos mientras la app está abierta o en segundo plano).
+  if (!VAPID_PUBLIC_KEY || !("PushManager" in window)) return Notification.permission === "granted" ? "activo" : "inactivo"
   const reg = await navigator.serviceWorker.getRegistration()
   const sub = await reg?.pushManager.getSubscription()
   return sub && Notification.permission === "granted" ? "activo" : "inactivo"
@@ -32,6 +33,7 @@ const claveABytes = (base64) => {
 export async function activarNotificaciones() {
   const permiso = await Notification.requestPermission()
   if (permiso !== "granted") throw new Error(permiso === "denied" ? "bloqueado" : "cancelado")
+  if (!VAPID_PUBLIC_KEY || !("PushManager" in window)) return
 
   const reg = await navigator.serviceWorker.ready
   let sub = await reg.pushManager.getSubscription()

@@ -2,6 +2,8 @@ import { useState, useEffect } from "react"
 import TopNavbar from "./TopNavbar"
 import Sidebar from "./Sidebar"
 import BottomNav from "./BottomNav"
+import NotificacionEmergente from "./NotificacionEmergente"
+import { NovedadesProvider } from "../context/NovedadesContext"
 
 function MainLayout({ children }) {
   const [isCollapsed, setIsCollapsed] = useState(() => {
@@ -21,6 +23,8 @@ function MainLayout({ children }) {
   }, [isCollapsed])
 
   return (
+    <NovedadesProvider>
+    <NotificacionEmergente />
     <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex transition-colors duration-200">
       {/* Desktop Sidebar */}
       <div className="hidden lg:block shrink-0 sticky top-0 h-screen vyc-sidebar-wrap">
@@ -45,6 +49,7 @@ function MainLayout({ children }) {
       {/* Móvil y tablet: barra inferior flotante + hoja "Más" (sin menú lateral) */}
       <BottomNav />
     </div>
+    </NovedadesProvider>
   )
 }
 

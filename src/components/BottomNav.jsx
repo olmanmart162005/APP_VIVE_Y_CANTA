@@ -22,6 +22,7 @@ import {
 import { getCurrentUser } from "../services/authService"
 import { supabase } from "../lib/supabase"
 import { usePwa } from "../context/PwaContext"
+import { useNovedades } from "../context/NovedadesContext"
 
 const TABS = [
   { to: "/dashboard", texto: "Inicio", icono: Home },
@@ -62,6 +63,8 @@ const RUTAS_HOJA = ["/finance", "/notices", "/gallery", "/profile", "/settings"]
 
 /** Barra inferior flotante de vidrio + hoja "Más" estilo iOS (solo móvil y tablet). */
 function BottomNav() {
+  const { avisos, actividades } = useNovedades()
+  const pendientes = { "/notices": avisos.length, "/activities": actividades.length }
   const [abierta, setAbierta] = useState(false)
   const [usuario, setUsuario] = useState(null)
   const location = useLocation()
@@ -112,7 +115,10 @@ function BottomNav() {
                 {isActive && !abierta && (
                   <motion.span layoutId="vycPastilla" className="vyc-tab-pastilla" transition={{ type: "spring", stiffness: 520, damping: 38 }} />
                 )}
-                <Icono size={21} strokeWidth={isActive ? 2.3 : 1.9} aria-hidden="true" />
+                <span className="vyc-tab-icono">
+                  <Icono size={21} strokeWidth={isActive ? 2.3 : 1.9} aria-hidden="true" />
+                  {pendientes[to] > 0 && <span className="vyc-punto-rojo">{pendientes[to] > 9 ? "9+" : pendientes[to]}</span>}
+                </span>
                 <span>{texto}</span>
               </>
             )}
@@ -126,7 +132,10 @@ function BottomNav() {
           aria-haspopup="dialog"
         >
           {masActivo && <motion.span layoutId="vycPastilla" className="vyc-tab-pastilla" transition={{ type: "spring", stiffness: 520, damping: 38 }} />}
-          <Ellipsis size={23} strokeWidth={masActivo ? 2.3 : 1.9} aria-hidden="true" />
+          <span className="vyc-tab-icono">
+            <Ellipsis size={23} strokeWidth={masActivo ? 2.3 : 1.9} aria-hidden="true" />
+            {avisos.length > 0 && <span className="vyc-punto-rojo">{avisos.length > 9 ? "9+" : avisos.length}</span>}
+          </span>
           <span>Más</span>
         </button>
       </nav>
@@ -178,6 +187,7 @@ function BottomNav() {
                             <Icono size={18} strokeWidth={2.2} aria-hidden="true" />
                           </span>
                           <span className="vyc-ios-texto">{texto}</span>
+                          {pendientes[to] > 0 && <span className="vyc-ios-insignia">{pendientes[to] > 9 ? "9+" : pendientes[to]}</span>}
                           <ChevronRight size={20} className="vyc-ios-chevron" aria-hidden="true" />
                         </button>
                       </li>

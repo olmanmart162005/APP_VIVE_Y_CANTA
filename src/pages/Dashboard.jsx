@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react"
+import AvisosNuevos from "../components/AvisosNuevos"
 import ActivarNotificaciones from "../components/ActivarNotificaciones"
 import { useNavigate } from "react-router-dom"
 import {
@@ -297,6 +298,11 @@ function Dashboard() {
         animate="show"
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 space-y-6"
       >
+        {/* Avisos y actividades nuevas (punto rojo hasta que se vean) */}
+        <div className="vyc-nuevos-panel">
+          <AvisosNuevos />
+        </div>
+
         {/* FILA DE INDICADORES / KPI CARDS */}
         <motion.div
           variants={itemVariants}

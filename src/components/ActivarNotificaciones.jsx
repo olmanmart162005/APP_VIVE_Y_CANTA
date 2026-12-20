@@ -25,7 +25,7 @@ export default function ActivarNotificaciones({ variante = "tarjeta" }) {
     estadoNotificaciones().then(setEstado).catch(() => setEstado("no-soportado"))
   }, [])
 
-  if (!estado || estado === "sin-configurar") return null
+  if (!estado) return null
   if (variante === "tarjeta" && (oculta || estado === "activo" || estado === "no-soportado")) return null
 
   const activar = async () => {

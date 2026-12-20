@@ -11,7 +11,9 @@ import {
   X,
   Sparkles,
   Download,
+  Bell,
 } from "lucide-react"
+import { useNovedades } from "../context/NovedadesContext"
 import logoImg from "../assets/logo.png"
 import { usePwa } from "../context/PwaContext"
 
@@ -22,6 +24,7 @@ const MENU_CATEGORIES = [
       { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
       { name: "Hoja de Cantos", path: "/hojas-cantos", icon: Music4 },
       { name: "Actividades", path: "/activities", icon: CalendarDays },
+      { name: "Avisos", path: "/notices", icon: Bell },
     ],
   },
   {
@@ -43,6 +46,8 @@ const MENU_CATEGORIES = [
 
 function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
   const { promptInstall, isInstalled } = usePwa()
+  const { avisos, actividades } = useNovedades()
+  const pendientes = { "/notices": avisos.length, "/activities": actividades.length }
 
   return (
     <aside
@@ -116,12 +121,20 @@ function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
                     } ${isCollapsed && !isMobile ? "justify-center px-0" : ""}`
                   }
                 >
-                  <Icon
-                    size={18}
-                    className="shrink-0 transition-transform group-hover:scale-110 text-gold"
-                  />
+                  <span className="relative inline-grid shrink-0">
+                    <Icon
+                      size={18}
+                      className="shrink-0 transition-transform group-hover:scale-110 text-gold"
+                    />
+                    {pendientes[item.path] > 0 && isCollapsed && !isMobile && <span className="vyc-punto-solo" />}
+                  </span>
                   {(!isCollapsed || isMobile) && (
                     <span className="truncate">{item.name}</span>
+                  )}
+                  {pendientes[item.path] > 0 && (!isCollapsed || isMobile) && (
+                    <span className="vyc-ios-insignia" aria-label={`${pendientes[item.path]} nuevos`}>
+                      {pendientes[item.path] > 9 ? "9+" : pendientes[item.path]}
+                    </span>
                   )}
                 </NavLink>
               )
