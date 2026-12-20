@@ -21,11 +21,11 @@ export default function InstallModal() {
       onClick={() => setShowInstallModal(false)}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl bg-[var(--bg-card)] border border-[var(--gold)]/30 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-lg rounded-3xl bg-[var(--bg-card)] border border-gold/30 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabecera Dorada Premium */}
-        <div className="relative p-6 bg-gradient-to-r from-[#111111] via-[#1C1A14] to-[#111111] border-b border-[var(--gold)]/20 text-center">
+        <div className="relative p-6 bg-gradient-to-r from-[#111111] via-[#1C1A14] to-[#111111] border-b border-gold/20 text-center">
           <button
             onClick={() => setShowInstallModal(false)}
             className="absolute top-4 right-4 p-2 rounded-full bg-white/5 hover:bg-white/10 text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer"
@@ -35,15 +35,15 @@ export default function InstallModal() {
           </button>
 
           <div className="relative w-16 h-16 mx-auto mb-3">
-            <div className="absolute inset-0 rounded-2xl bg-[var(--gold)]/20 blur-md animate-pulse" />
+            <div className="absolute inset-0 rounded-2xl bg-gold/20 blur-md animate-pulse" />
             <img loading="lazy" decoding="async"
               src={logoImg}
               alt="Coro Vive y Canta"
-              className="relative w-16 h-16 rounded-2xl object-cover border border-[var(--gold)] shadow-lg"
+              className="relative w-16 h-16 rounded-2xl object-cover border border-gold shadow-lg"
             />
           </div>
 
-          <h3 className="title-professional text-xl sm:text-2xl font-bold text-[var(--gold)] tracking-tight">
+          <h3 className="title-professional text-xl sm:text-2xl font-bold text-gold tracking-tight">
             Instalar Coro Vive y Canta
           </h3>
           <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-xs mx-auto">
@@ -78,13 +78,13 @@ export default function InstallModal() {
                 </div>
               )}
 
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--gold)]">
+              <p className="text-xs font-bold uppercase tracking-wider text-gold">
                 Pasos para instalar en tu iPhone:
               </p>
 
               {/* Paso 1 */}
               <div className="flex items-start gap-3.5 p-3 rounded-2xl bg-[var(--bg-muted)] border border-[var(--border-color)]">
-                <div className="w-8 h-8 rounded-xl bg-[var(--gold)] text-[#111111] font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-8 h-8 rounded-xl bg-gold text-[#111111] font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
                   1
                 </div>
                 <div className="flex-1 min-w-0">
@@ -92,7 +92,7 @@ export default function InstallModal() {
                     <p className="text-xs font-bold text-[var(--text-primary)]">
                       Pulsa el botón Compartir
                     </p>
-                    <span className="inline-flex items-center justify-center p-1 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--gold)]">
+                    <span className="inline-flex items-center justify-center p-1 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-gold">
                       <Share size={13} />
                     </span>
                   </div>
@@ -104,7 +104,7 @@ export default function InstallModal() {
 
               {/* Paso 2 */}
               <div className="flex items-start gap-3.5 p-3 rounded-2xl bg-[var(--bg-muted)] border border-[var(--border-color)]">
-                <div className="w-8 h-8 rounded-xl bg-[var(--gold)] text-[#111111] font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-8 h-8 rounded-xl bg-gold text-[#111111] font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
                   2
                 </div>
                 <div className="flex-1 min-w-0">
@@ -112,7 +112,7 @@ export default function InstallModal() {
                     <p className="text-xs font-bold text-[var(--text-primary)]">
                       Elige "Añadir a pantalla de inicio"
                     </p>
-                    <span className="inline-flex items-center justify-center p-1 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--gold)]">
+                    <span className="inline-flex items-center justify-center p-1 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-gold">
                       <PlusSquare size={13} />
                     </span>
                   </div>
@@ -124,7 +124,7 @@ export default function InstallModal() {
 
               {/* Paso 3 */}
               <div className="flex items-start gap-3.5 p-3 rounded-2xl bg-[var(--bg-muted)] border border-[var(--border-color)]">
-                <div className="w-8 h-8 rounded-xl bg-[var(--gold)] text-[#111111] font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-8 h-8 rounded-xl bg-gold text-[#111111] font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
                   3
                 </div>
                 <div className="flex-1 min-w-0">
@@ -137,8 +137,8 @@ export default function InstallModal() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-[var(--gold)]/10 border border-[var(--gold)]/20 flex items-center gap-2 text-[11px] text-[var(--gold-soft)]">
-                <Sparkles size={14} className="shrink-0 text-[var(--gold)]" />
+              <div className="p-3 rounded-2xl bg-gold/10 border border-gold/20 flex items-center gap-2 text-[11px] text-[var(--gold-soft)]">
+                <Sparkles size={14} className="shrink-0 text-gold" />
                 <span>¡Listo! El icono del coro aparecerá en tu pantalla de inicio junto a tus apps.</span>
               </div>
             </div>
@@ -146,7 +146,7 @@ export default function InstallModal() {
             /* ANDROID / CHROME / ESCRITORIO */
             <div className="space-y-4">
               <div className="text-center py-2">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--gold)]/15 text-[var(--gold)] flex items-center justify-center mx-auto mb-2 border border-[var(--gold)]/30">
+                <div className="w-12 h-12 rounded-2xl bg-gold/15 text-gold flex items-center justify-center mx-auto mb-2 border border-gold/30">
                   <Smartphone size={24} />
                 </div>
                 <h4 className="text-sm font-bold text-[var(--text-primary)]">

@@ -1,15 +1,13 @@
 import { useNavigate } from "react-router-dom"
-import { LogOut, Moon, Sun, Shield, Info, Palette, Smartphone, Download, CheckCircle2 } from "lucide-react"
+import { LogOut, Shield, Info, Smartphone, Download, CheckCircle2 } from "lucide-react"
+import Apariencia from "../components/Apariencia"
 import { toast } from "react-hot-toast"
 
-import BottomNav from "../components/BottomNav"
-import { useTheme } from "../context/ThemeContext"
 import { usePwa } from "../context/PwaContext"
 import { supabase } from "../lib/supabase"
 
 function Settings() {
   const navigate = useNavigate()
-  const { theme, toggleTheme } = useTheme()
   const { promptInstall, isInstalled } = usePwa()
 
   const handleLogout = async () => {
@@ -19,7 +17,7 @@ function Settings() {
     try {
       await supabase.auth.signOut()
       toast.success("Sesión cerrada correctamente")
-      navigate("/", { replace: true })
+      navigate("/acceso", { replace: true })
     } catch (err) {
       console.error(err)
       toast.error("Error al cerrar sesión")
@@ -28,7 +26,7 @@ function Settings() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-app)] p-4 md:p-8 pb-32 text-[var(--text-primary)] transition-colors duration-200">
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="mx-auto max-w-6xl space-y-5">
         <div className="page-header-gold rounded-3xl px-5 py-5">
           <div className="flex items-center gap-2">
             <Shield size={24} className="header-text-primary" />
@@ -37,39 +35,14 @@ function Settings() {
           <p className="header-text-secondary mt-1 text-xs sm:text-sm">Personalización visual, preferencias y administración</p>
         </div>
 
-        <div className="card-premium p-5 sm:p-6 space-y-5">
-          {/* TEMA VISUAL */}
-          <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-muted)] p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[var(--gold)]/15 text-[var(--gold)] flex items-center justify-center border border-[var(--gold)]/30 shrink-0">
-                  <Palette size={20} />
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Apariencia Visual</p>
-                  <h3 className="text-base font-bold text-[var(--text-primary)] mt-0.5">
-                    {theme === "dark" ? "Modo Oscuro Activo" : "Modo Claro Activo"}
-                  </h3>
-                </div>
-              </div>
-              <button
-                onClick={toggleTheme}
-                className="btn-primary px-4 py-2 text-xs inline-flex items-center gap-2 shadow-md cursor-pointer"
-              >
-                {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-                Cambiar a {theme === "dark" ? "Modo Claro" : "Modo Oscuro"}
-              </button>
-            </div>
-            <p className="mt-3 text-xs text-[var(--text-secondary)] leading-relaxed">
-              El tema seleccionado se sincroniza automáticamente con la barra superior y se mantiene guardado de forma permanente en tu dispositivo.
-            </p>
-          </div>
+        <Apariencia />
 
+        <div className="card-premium p-5 sm:p-6 space-y-5">
           {/* INSTALACIÓN PWA & APP MÓVIL */}
           <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-muted)] p-4 sm:p-5">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[var(--gold)]/15 text-[var(--gold)] flex items-center justify-center border border-[var(--gold)]/30 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center border border-gold/30 shrink-0">
                   <Smartphone size={20} />
                 </div>
                 <div>
@@ -105,7 +78,7 @@ function Settings() {
           {/* INFORMACIÓN DE LA VERSIÓN */}
           <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-muted)] p-4 sm:p-5">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center border border-[#D4AF37]/30 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center border border-gold/30 shrink-0">
                 <Info size={20} />
               </div>
               <div>
@@ -134,7 +107,6 @@ function Settings() {
           </div>
         </div>
       </div>
-      <BottomNav />
     </div>
   )
 }

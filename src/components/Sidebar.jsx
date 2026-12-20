@@ -46,7 +46,7 @@ function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
 
   return (
     <aside
-      className={`h-full flex flex-col bg-[var(--bg-sidebar)] border-r border-[var(--border-color)] transition-all duration-300 ${
+      className={`vyc-sidebar h-full flex flex-col bg-[var(--bg-sidebar)] border-r border-[var(--border-color)] transition-all duration-300 ${
         isMobile
           ? "w-72 sm:w-80 shadow-2xl pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
           : isCollapsed
@@ -61,7 +61,7 @@ function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
             <img loading="lazy" decoding="async"
               src={logoImg}
               alt="Coro Vive y Canta"
-              className="w-9 h-9 rounded-full object-cover border border-[var(--gold)]/40 shadow-sm"
+              className="w-9 h-9 rounded-full object-cover border border-gold/40 shadow-sm"
             />
             <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--bg-sidebar)]" />
           </div>
@@ -71,7 +71,7 @@ function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
               <h1 className="title-professional text-sm font-bold text-[var(--text-primary)] truncate leading-tight tracking-tight">
                 Vive y Canta
               </h1>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--gold)] truncate">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-gold truncate">
                 Parroquia Esquipulas
               </p>
             </div>
@@ -111,14 +111,14 @@ function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-150 group relative ${
                       isActive
-                        ? "bg-[var(--gold)] text-[#111111] shadow-md font-extrabold"
+                        ? "bg-gold text-[#111111] shadow-md font-extrabold"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
                     } ${isCollapsed && !isMobile ? "justify-center px-0" : ""}`
                   }
                 >
                   <Icon
                     size={18}
-                    className="shrink-0 transition-transform group-hover:scale-110 text-[var(--gold)]"
+                    className="shrink-0 transition-transform group-hover:scale-110 text-gold"
                   />
                   {(!isCollapsed || isMobile) && (
                     <span className="truncate">{item.name}</span>
@@ -139,7 +139,7 @@ function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
               promptInstall()
             }}
             title={isCollapsed && !isMobile ? "Instalar Aplicación" : undefined}
-            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer bg-[var(--gold)]/10 text-[var(--gold)] hover:bg-[var(--gold)] hover:text-[#111111] border border-[var(--gold)]/30 shadow-xs group ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer bg-gold/10 text-gold hover:bg-gold hover:text-[#111111] border border-gold/30 shadow-xs group ${
               isCollapsed && !isMobile ? "justify-center px-0" : ""
             }`}
           >
@@ -154,7 +154,7 @@ function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
       {/* Footer info badge */}
       {(!isCollapsed || isMobile) && (
         <div className="p-3 m-3 mt-1 shrink-0 rounded-2xl bg-[var(--bg-muted)] border border-[var(--border-color)] text-center">
-          <div className="flex items-center justify-center gap-1.5 text-[var(--gold)] mb-1">
+          <div className="flex items-center justify-center gap-1.5 text-gold mb-1">
             <Sparkles size={13} />
             <span className="text-[10px] font-bold uppercase tracking-wider">Edición 2026</span>
           </div>

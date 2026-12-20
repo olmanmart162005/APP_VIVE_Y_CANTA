@@ -34,7 +34,6 @@ import {
   CartesianGrid,
 } from "recharts"
 
-import BottomNav from "../components/BottomNav"
 import { useTheme } from "../context/ThemeContext"
 import { getCurrentUser } from "../services/authService"
 import { supabase } from "../lib/supabase"
@@ -292,12 +291,12 @@ function Dashboard() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                 Balance Caja
               </span>
-              <div className="w-8 h-8 rounded-xl bg-[var(--gold)]/15 text-[var(--gold)] flex items-center justify-center border border-[var(--gold)]/30">
+              <div className="w-8 h-8 rounded-xl bg-gold/15 text-gold flex items-center justify-center border border-gold/30">
                 <DollarSign size={17} />
               </div>
             </div>
             <div className="mt-3">
-              <p className="text-xl sm:text-2xl font-black text-[var(--gold)] leading-none break-words">
+              <p className="text-xl sm:text-2xl font-black text-gold leading-none break-words">
                 L {balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </p>
               <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)] mt-2">
@@ -354,7 +353,7 @@ function Dashboard() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                 Integrantes
               </span>
-              <div className="w-8 h-8 rounded-xl bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center border border-[#D4AF37]/30">
+              <div className="w-8 h-8 rounded-xl bg-gold/15 text-gold flex items-center justify-center border border-gold/30">
                 <Users size={17} />
               </div>
             </div>
@@ -394,7 +393,7 @@ function Dashboard() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[var(--border-color)] pb-4 mb-4">
             <div>
               <div className="flex items-center gap-2">
-                <TrendingUp size={18} className="text-[var(--gold)]" />
+                <TrendingUp size={18} className="text-gold" />
                 <h3 className="title-professional text-lg sm:text-xl font-bold text-[var(--text-primary)]">
                   Balance y Rendimiento Financiero
                 </h3>
@@ -496,7 +495,7 @@ function Dashboard() {
               {canManageFinance(user.role) && (
                 <button
                   onClick={() => navigate("/finance")}
-                  className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--gold)]/50 hover:bg-[var(--bg-muted)] transition-all duration-200 text-center gap-2 group cursor-pointer shadow-sm"
+                  className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-gold/50 hover:bg-[var(--bg-muted)] transition-all duration-200 text-center gap-2 group cursor-pointer shadow-sm"
                 >
                   <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-500 group-hover:scale-105 transition-transform border border-emerald-500/30">
                     <PlusCircle size={18} />
@@ -508,9 +507,9 @@ function Dashboard() {
               {canManageActivities(user.role) && (
                 <button
                   onClick={() => navigate("/activities")}
-                  className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--gold)]/50 hover:bg-[var(--bg-muted)] transition-all duration-200 text-center gap-2 group cursor-pointer shadow-sm"
+                  className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-gold/50 hover:bg-[var(--bg-muted)] transition-all duration-200 text-center gap-2 group cursor-pointer shadow-sm"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[var(--gold)]/15 flex items-center justify-center text-[var(--gold)] group-hover:scale-105 transition-transform border border-[var(--gold)]/30">
+                  <div className="w-10 h-10 rounded-xl bg-gold/15 flex items-center justify-center text-gold group-hover:scale-105 transition-transform border border-gold/30">
                     <CalendarDays size={18} />
                   </div>
                   <span className="text-xs font-bold text-[var(--text-primary)]">Agendar Misa</span>
@@ -520,9 +519,9 @@ function Dashboard() {
               {canManageCantos(user.role) && (
                 <button
                   onClick={() => navigate("/hojas-cantos")}
-                  className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--gold)]/50 hover:bg-[var(--bg-muted)] transition-all duration-200 text-center gap-2 group cursor-pointer shadow-sm"
+                  className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-gold/50 hover:bg-[var(--bg-muted)] transition-all duration-200 text-center gap-2 group cursor-pointer shadow-sm"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 flex items-center justify-center text-[#D4AF37] group-hover:scale-105 transition-transform border border-[#D4AF37]/30">
+                  <div className="w-10 h-10 rounded-xl bg-gold/15 flex items-center justify-center text-gold group-hover:scale-105 transition-transform border border-gold/30">
                     <Music4 size={18} />
                   </div>
                   <span className="text-xs font-bold text-[var(--text-primary)]">Hoja de Cantos</span>
@@ -532,7 +531,7 @@ function Dashboard() {
               {canManageMembers(user.role) && (
                 <button
                   onClick={() => navigate("/members")}
-                  className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--gold)]/50 hover:bg-[var(--bg-muted)] transition-all duration-200 text-center gap-2 group cursor-pointer shadow-sm"
+                  className="flex flex-col items-center justify-center p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-gold/50 hover:bg-[var(--bg-muted)] transition-all duration-200 text-center gap-2 group cursor-pointer shadow-sm"
                 >
                   <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400 group-hover:scale-105 transition-transform border border-amber-500/30">
                     <UserPlus size={18} />
@@ -551,14 +550,14 @@ function Dashboard() {
             <div>
               <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-3 mb-4">
                 <div className="flex items-center gap-2">
-                  <CalendarDays size={18} className="text-[var(--gold)]" />
+                  <CalendarDays size={18} className="text-gold" />
                   <h3 className="title-professional text-lg font-bold text-[var(--text-primary)]">
                     Próximas Actividades Litúrgicas
                   </h3>
                 </div>
                 <button
                   onClick={() => navigate("/activities")}
-                  className="text-xs font-bold text-[var(--gold)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-gold hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   Ver todas <ChevronRight size={14} />
                 </button>
@@ -574,29 +573,29 @@ function Dashboard() {
                     <div
                       key={act.id}
                       onClick={() => navigate("/activities")}
-                      className="p-3.5 rounded-2xl bg-[var(--bg-muted)] border border-[var(--border-color)] hover:border-[var(--gold)]/40 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
+                      className="p-3.5 rounded-2xl bg-[var(--bg-muted)] border border-[var(--border-color)] hover:border-gold/40 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--gold)]/15 text-[var(--gold)] border border-[var(--gold)]/30">
+                          <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30">
                             {act.tipo || "Misa"}
                           </span>
-                          <h4 className="text-xs font-bold text-[var(--text-primary)] truncate group-hover:text-[var(--gold)] transition-colors">
+                          <h4 className="text-xs font-bold text-[var(--text-primary)] truncate group-hover:text-gold transition-colors">
                             {act.titulo}
                           </h4>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--text-secondary)] mt-1.5 font-medium">
                           <span className="flex items-center gap-1">
-                            <Clock size={12} className="text-[var(--gold)]" />
+                            <Clock size={12} className="text-gold" />
                             {act.fecha} • {act.hora}
                           </span>
                           <span className="flex items-center gap-1 truncate">
-                            <MapPin size={12} className="text-[var(--gold)]" />
+                            <MapPin size={12} className="text-gold" />
                             {act.lugar}
                           </span>
                         </div>
                       </div>
-                      <ChevronRight size={16} className="text-[var(--text-muted)] group-hover:text-[var(--gold)] transition-colors shrink-0" />
+                      <ChevronRight size={16} className="text-[var(--text-muted)] group-hover:text-gold transition-colors shrink-0" />
                     </div>
                   ))}
                 </div>
@@ -625,7 +624,7 @@ function Dashboard() {
                 </div>
                 <button
                   onClick={() => navigate("/finance")}
-                  className="text-xs font-bold text-[var(--gold)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-gold hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   Ver libro <ChevronRight size={14} />
                 </button>
@@ -686,7 +685,7 @@ function Dashboard() {
         <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="card-premium p-5 relative overflow-hidden">
             <div className="flex items-center gap-2.5 text-[var(--text-primary)]">
-              <BookOpen size={18} className="text-[var(--gold)]" />
+              <BookOpen size={18} className="text-gold" />
               <h4 className="font-bold uppercase tracking-wider text-[10px] text-[var(--text-secondary)]">
                 Versículo del día
               </h4>
@@ -694,14 +693,14 @@ function Dashboard() {
             <p className="mt-3 font-semibold italic text-[var(--text-primary)] leading-relaxed text-sm">
               "{todayVerse.text}"
             </p>
-            <p className="mt-4 text-xs font-black uppercase tracking-wider text-[var(--gold)]">
+            <p className="mt-4 text-xs font-black uppercase tracking-wider text-gold">
               — {todayVerse.ref}
             </p>
           </div>
 
           <div className="card-premium p-5 relative overflow-hidden">
             <div className="flex items-center gap-2.5 text-[var(--text-primary)]">
-              <Music size={18} className="text-[var(--gold)]" />
+              <Music size={18} className="text-gold" />
               <h4 className="font-bold uppercase tracking-wider text-[10px] text-[var(--text-secondary)]">
                 Lema del Coro Vive y Canta
               </h4>
@@ -715,8 +714,6 @@ function Dashboard() {
           </div>
         </motion.div>
       </motion.div>
-
-      <BottomNav />
     </div>
   )
 }

@@ -32,7 +32,6 @@ import {
 } from "lucide-react"
 import { toast } from "react-hot-toast"
 
-import BottomNav from "../components/BottomNav"
 import { supabase } from "../lib/supabase"
 import {
   SYSTEM_ROLES,
@@ -225,7 +224,7 @@ function ModalAgregarIntegrante({ onClose, onSuccess, members }) {
           <div className="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-2xl bg-[var(--bg-muted)]/60 border border-[var(--border-color)]">
             <div
               onClick={() => !saving && fileInputRef.current?.click()}
-              className="relative w-20 h-20 rounded-full p-0.5 bg-gradient-to-tr from-[#9A7209] via-[#EEDC82] to-[#D4AF37] cursor-pointer shrink-0 group"
+              className="relative w-20 h-20 rounded-full p-0.5 bg-gradient-to-tr from-[#9A7209] via-[#EEDC82] to-gold cursor-pointer shrink-0 group"
             >
               <div className="w-full h-full rounded-full overflow-hidden bg-[var(--bg-card)] flex items-center justify-center">
                 {photoPreview ? (
@@ -240,7 +239,7 @@ function ModalAgregarIntegrante({ onClose, onSuccess, members }) {
                   />
                 )}
               </div>
-              <span className="absolute bottom-0 right-0 p-1.5 rounded-full bg-[#D4AF37] text-[#111111] shadow-md border border-black/20">
+              <span className="absolute bottom-0 right-0 p-1.5 rounded-full bg-gold text-[#111111] shadow-md border border-black/20">
                 <Camera size={12} />
               </span>
             </div>
@@ -263,7 +262,7 @@ function ModalAgregarIntegrante({ onClose, onSuccess, members }) {
                 type="button"
                 disabled={saving}
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-2 px-3 py-1 rounded-xl bg-[#D4AF37]/15 text-[var(--gold)] border border-[#D4AF37]/30 text-[11px] font-bold cursor-pointer"
+                className="mt-2 px-3 py-1 rounded-xl bg-gold/15 text-gold border border-gold/30 text-[11px] font-bold cursor-pointer"
               >
                 {photoFile ? "Cambiar fotografía" : "Seleccionar fotografía"}
               </button>
@@ -320,7 +319,7 @@ function ModalAgregarIntegrante({ onClose, onSuccess, members }) {
                 value={form.usuario}
                 onChange={handleUsuarioChange}
                 placeholder="carlos.martinez"
-                className="input-premium w-full text-xs sm:text-sm font-bold text-[var(--gold)]"
+                className="input-premium w-full text-xs sm:text-sm font-bold text-gold"
               />
               {errors.usuario ? (
                 <p className="text-[10px] text-red-400 mt-1">{errors.usuario}</p>
@@ -478,14 +477,14 @@ function ModalAgregarIntegrante({ onClose, onSuccess, members }) {
           </div>
 
           {/* Aviso de Contraseña Temporal Individual */}
-          <div className="p-3.5 rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/30 flex items-start gap-3">
-            <KeyRound size={18} className="text-[var(--gold)] shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-2xl bg-gold/10 border border-gold/30 flex items-start gap-3">
+            <KeyRound size={18} className="text-gold shrink-0 mt-0.5" />
             <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
               <strong className="text-[var(--text-primary)] block">
                 Contraseña temporal única y cambio obligatorio activado
               </strong>
               Al registrar al integrante se generará una contraseña temporal exclusiva y se activará{" "}
-              <code className="text-[var(--gold)] font-bold">debe_cambiar_password = true</code> para que cree su clave personal en su primer acceso.
+              <code className="text-gold font-bold">debe_cambiar_password = true</code> para que cree su clave personal en su primer acceso.
             </div>
           </div>
 
@@ -543,7 +542,7 @@ function ModalCredencialesTemporales({ data, onClose }) {
 
   return (
     <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center z-[120] p-4">
-      <div className="bg-[var(--bg-card)] border border-[#D4AF37]/40 w-full max-w-md rounded-[28px] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-[var(--bg-card)] border border-gold/40 w-full max-w-md rounded-[28px] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div className="page-header-gold px-6 py-5 text-center">
           <div className="w-14 h-14 rounded-full bg-black/15 border border-black/25 flex items-center justify-center mx-auto mb-2 text-[#111111]">
             <KeyRound size={26} />
@@ -570,7 +569,7 @@ function ModalCredencialesTemporales({ data, onClose }) {
                 <p className="text-[10px] font-bold text-[var(--text-secondary)] uppercase tracking-widest">
                   Usuario de Acceso
                 </p>
-                <p className="text-base font-extrabold text-[var(--gold)] font-mono mt-0.5">
+                <p className="text-base font-extrabold text-gold font-mono mt-0.5">
                   {data.usuario}
                 </p>
               </div>
@@ -740,7 +739,7 @@ function ModalEditarIntegrante({ member, currentUser, members, onClose, onSaved 
           <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-[var(--bg-muted)]/60 border border-[var(--border-color)]">
             <div
               onClick={() => !saving && fileInputRef.current?.click()}
-              className="relative w-18 h-18 rounded-full p-0.5 bg-gradient-to-tr from-[#9A7209] via-[#EEDC82] to-[#D4AF37] cursor-pointer shrink-0"
+              className="relative w-18 h-18 rounded-full p-0.5 bg-gradient-to-tr from-[#9A7209] via-[#EEDC82] to-gold cursor-pointer shrink-0"
             >
               <div className="w-16 h-16 rounded-full overflow-hidden bg-[var(--bg-card)]">
                 {photoPreview ? (
@@ -755,7 +754,7 @@ function ModalEditarIntegrante({ member, currentUser, members, onClose, onSaved 
                   />
                 )}
               </div>
-              <span className="absolute bottom-0 right-0 p-1 rounded-full bg-[#D4AF37] text-[#111111]">
+              <span className="absolute bottom-0 right-0 p-1 rounded-full bg-gold text-[#111111]">
                 <Camera size={11} />
               </span>
             </div>
@@ -777,7 +776,7 @@ function ModalEditarIntegrante({ member, currentUser, members, onClose, onSaved 
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-1.5 text-[11px] font-bold text-[var(--gold)] hover:underline cursor-pointer"
+                className="mt-1.5 text-[11px] font-bold text-gold hover:underline cursor-pointer"
               >
                 Cambiar fotografía de perfil
               </button>
@@ -936,7 +935,7 @@ function ModalEditarIntegrante({ member, currentUser, members, onClose, onSaved 
           {/* Rol y Estado de la Cuenta */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1 border-t border-[var(--border-color)]">
             <div>
-              <label className="block text-[10px] font-bold text-[var(--gold)] uppercase tracking-wider mb-1">
+              <label className="block text-[10px] font-bold text-gold uppercase tracking-wider mb-1">
                 Rol dentro del Sistema
               </label>
               <select
@@ -959,7 +958,7 @@ function ModalEditarIntegrante({ member, currentUser, members, onClose, onSaved 
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-[var(--gold)] uppercase tracking-wider mb-1">
+              <label className="block text-[10px] font-bold text-gold uppercase tracking-wider mb-1">
                 Estado de la Cuenta (Activar / Desactivar)
               </label>
               <select
@@ -985,7 +984,7 @@ function ModalEditarIntegrante({ member, currentUser, members, onClose, onSaved 
               onChange={(e) =>
                 setForm((p) => ({ ...p, debe_cambiar_password: e.target.checked }))
               }
-              className="w-4 h-4 accent-[#D4AF37] rounded cursor-pointer"
+              className="w-4 h-4 accent-gold rounded cursor-pointer"
             />
             <div className="text-xs">
               <span className="font-bold text-[var(--text-primary)] block">
@@ -1134,12 +1133,12 @@ function ModalConfirmarEliminacion({
             <div className="p-4 rounded-2xl bg-[var(--bg-muted)] border border-[var(--border-color)] space-y-2 text-xs">
               {loadingHistory ? (
                 <div className="flex items-center justify-center gap-2 py-2 text-[var(--text-secondary)]">
-                  <Loader2 size={15} className="animate-spin text-[#D4AF37]" />
+                  <Loader2 size={15} className="animate-spin text-gold" />
                   <span>Verificando historial de actividades y finanzas…</span>
                 </div>
               ) : history?.has_history ? (
                 <>
-                  <p className="font-bold text-[#D4AF37]">
+                  <p className="font-bold text-gold">
                     Registros históricos asociados a este integrante ({history.total}):
                   </p>
                   <ul className="text-[11px] text-[var(--text-secondary)] space-y-1 pl-2">
@@ -1172,7 +1171,7 @@ function ModalConfirmarEliminacion({
                   type="button"
                   disabled={processing || loadingHistory}
                   onClick={handleDeactivate}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 text-[#D4AF37] border border-[#D4AF37]/40 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-3 px-4 rounded-2xl bg-gold/15 hover:bg-gold/25 text-gold border border-gold/40 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <UserX size={15} />
                   <span>Desactivar Cuenta y Conservar Ficha (Recomendado)</span>
@@ -1325,7 +1324,7 @@ function Members() {
   const getRoleColor = (role) => {
     switch (role) {
       case "admin":
-        return "bg-[#D4AF37]/15 text-[#D4AF37] border-[#D4AF37]/35"
+        return "bg-gold/15 text-gold border-gold/35"
       case "director":
         return "bg-[#BFA15A]/15 text-[#BFA15A] border-[#BFA15A]/35"
       case "secretaria":
@@ -1333,7 +1332,7 @@ function Members() {
       case "tesorero":
         return "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
       case "parroco":
-        return "bg-[#D4AF37]/20 text-[#D4AF37] border-[#D4AF37]/40"
+        return "bg-gold/20 text-gold border-gold/40"
       default:
         return "bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-color)]"
     }
@@ -1479,7 +1478,7 @@ function Members() {
               {isAdmin && (
                 <button
                   onClick={() => setShowAddModal(true)}
-                  className="px-5 py-3.5 rounded-2xl bg-[#111111] hover:bg-[#252525] text-[#D4AF37] border border-[#D4AF37]/40 font-extrabold text-xs sm:text-sm uppercase tracking-wider inline-flex items-center gap-2 shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                  className="px-5 py-3.5 rounded-2xl bg-[#111111] hover:bg-[#252525] text-gold border border-gold/40 font-extrabold text-xs sm:text-sm uppercase tracking-wider inline-flex items-center gap-2 shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                 >
                   <Plus size={18} strokeWidth={2.8} />
                   <span>Agregar Integrante</span>
@@ -1491,7 +1490,7 @@ function Members() {
                   onClick={handleOptimizePhotos}
                   disabled={optimizingPhotos}
                   title="Reducir el peso de las fotos ya subidas para que carguen más rápido"
-                  className="px-4 py-3.5 rounded-2xl bg-[var(--bg-card)] hover:bg-[var(--bg-muted)] text-[var(--gold)] border border-[#D4AF37]/40 font-extrabold text-xs uppercase tracking-wider inline-flex items-center gap-2 shadow-xl transition-all duration-200 disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-3.5 rounded-2xl bg-[var(--bg-card)] hover:bg-[var(--bg-muted)] text-gold border border-gold/40 font-extrabold text-xs uppercase tracking-wider inline-flex items-center gap-2 shadow-xl transition-all duration-200 disabled:opacity-60 cursor-pointer"
                 >
                   {optimizingPhotos ? <Loader2 size={16} className="animate-spin" /> : <ImageDown size={16} />}
                   <span className="hidden sm:inline">{optimizingPhotos ? "Optimizando…" : "Optimizar fotos"}</span>
@@ -1506,8 +1505,8 @@ function Members() {
       <div className="p-4 md:p-6 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 mt-2">
         {/* Columna izquierda: Buscador, Filtros y Cumpleaños */}
         <div className="space-y-4 lg:col-span-1">
-          <div className="bg-[var(--bg-card)] rounded-2xl px-4 py-3.5 flex items-center gap-3 border border-[var(--border-color)] shadow-sm focus-within:border-[var(--gold)]/60 transition-all">
-            <Search className="text-[var(--gold)] shrink-0" size={17} />
+          <div className="bg-[var(--bg-card)] rounded-2xl px-4 py-3.5 flex items-center gap-3 border border-[var(--border-color)] shadow-sm focus-within:border-gold/60 transition-all">
+            <Search className="text-gold shrink-0" size={17} />
             <input
               type="text"
               placeholder="Buscar por nombre, usuario, DNI..."
@@ -1518,7 +1517,7 @@ function Members() {
             {search && (
               <button
                 onClick={() => setSearch("")}
-                className="text-[var(--text-secondary)] hover:text-[var(--gold)] transition-colors cursor-pointer"
+                className="text-[var(--text-secondary)] hover:text-gold transition-colors cursor-pointer"
               >
                 <X size={15} />
               </button>
@@ -1538,7 +1537,7 @@ function Members() {
                 onClick={() => setFilterState(tab.id)}
                 className={`py-2 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                   filterState === tab.id
-                    ? "bg-[#D4AF37] text-[#111111] shadow-sm"
+                    ? "bg-gold text-[#111111] shadow-sm"
                     : "bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -1549,7 +1548,7 @@ function Members() {
 
           {/* Cumpleaños del mes */}
           <div className="bg-[var(--bg-card)] rounded-2xl overflow-hidden border border-[var(--border-color)] shadow-md">
-            <div className="bg-gradient-to-r from-[#D4AF37] to-[#B8860B] px-4 py-3 flex items-center gap-2 text-black">
+            <div className="bg-gradient-to-r from-gold to-[#B8860B] px-4 py-3 flex items-center gap-2 text-black">
               <span className="text-lg">🎂</span>
               <h3 className="text-black text-xs font-black uppercase tracking-wider">
                 Cumpleaños del mes
@@ -1566,7 +1565,7 @@ function Members() {
                     key={m.id}
                     className="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-color)]"
                   >
-                    <div className="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#9A7209] flex items-center justify-center text-black">
+                    <div className="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-gold to-[#9A7209] flex items-center justify-center text-black">
                       <p className="text-[11px] font-black">{m.diaMes}</p>
                     </div>
                     <div className="min-w-0 flex-1">
@@ -1590,7 +1589,7 @@ function Members() {
         <div className="space-y-4 lg:col-span-3">
           {loading ? (
             <div className="bg-[var(--bg-card)] rounded-3xl p-12 text-center border border-[var(--border-color)] flex flex-col items-center gap-3">
-              <Loader2 className="animate-spin text-[#D4AF37]" size={28} />
+              <Loader2 className="animate-spin text-gold" size={28} />
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                 Cargando directorio de integrantes…
               </p>
@@ -1611,12 +1610,12 @@ function Members() {
                       className={`bg-[var(--bg-card)] rounded-[22px] p-4 border transition-all duration-200 cursor-pointer group relative overflow-hidden ${
                         member.estado === "retirado"
                           ? "border-red-500/25 opacity-75 hover:opacity-100"
-                          : "border-[var(--border-color)] hover:border-[var(--gold)]/50 hover:shadow-xl"
+                          : "border-[var(--border-color)] hover:border-gold/50 hover:shadow-xl"
                       }`}
                     >
                       <div className="flex items-center gap-3.5">
                         <div className="shrink-0 relative">
-                          <div className="p-0.5 rounded-2xl bg-gradient-to-tr from-[#9A7209] via-[#EEDC82] to-[#D4AF37]">
+                          <div className="p-0.5 rounded-2xl bg-gradient-to-tr from-[#9A7209] via-[#EEDC82] to-gold">
                             <div className="rounded-[14px] overflow-hidden bg-[var(--bg-card)] p-px">
                               {member.foto || member.foto_url ? (
                                 <img loading="lazy" decoding="async"
@@ -1642,7 +1641,7 @@ function Members() {
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <h2 className="font-bold text-[var(--text-primary)] text-sm leading-snug truncate group-hover:text-[var(--gold)] transition-colors">
+                          <h2 className="font-bold text-[var(--text-primary)] text-sm leading-snug truncate group-hover:text-gold transition-colors">
                             {member.nombre_completo}
                           </h2>
                           <p className="text-[11px] text-[var(--text-secondary)] font-mono truncate">
@@ -1675,7 +1674,7 @@ function Members() {
                                 e.stopPropagation()
                                 setMemberToEdit(member)
                               }}
-                              className="p-2 rounded-xl bg-[var(--bg-muted)] hover:bg-[#D4AF37]/20 text-[var(--text-secondary)] hover:text-[#D4AF37] border border-[var(--border-color)] transition-colors cursor-pointer"
+                              className="p-2 rounded-xl bg-[var(--bg-muted)] hover:bg-gold/20 text-[var(--text-secondary)] hover:text-gold border border-[var(--border-color)] transition-colors cursor-pointer"
                               title="Editar integrante"
                             >
                               <Edit3 size={14} />
@@ -1695,7 +1694,7 @@ function Members() {
                         ) : (
                           <ChevronRight
                             size={16}
-                            className="text-[var(--text-muted)] group-hover:text-[var(--gold)] transition-colors shrink-0"
+                            className="text-[var(--text-muted)] group-hover:text-gold transition-colors shrink-0"
                           />
                         )}
                       </div>
@@ -1806,17 +1805,17 @@ function Members() {
               <div className="bg-[var(--bg-muted)] rounded-xl p-3.5 border border-[var(--border-color)] space-y-2 text-xs">
                 {selectedMember.telefono && (
                   <div className="flex items-center gap-2.5 text-[var(--text-primary)]">
-                    <Phone size={13} className="text-[var(--gold)] shrink-0" />
+                    <Phone size={13} className="text-gold shrink-0" />
                     <span>{selectedMember.telefono}</span>
                   </div>
                 )}
                 {selectedMember.fecha_nacimiento && (
                   <div className="flex items-center gap-2.5 text-[var(--text-primary)]">
-                    <Calendar size={13} className="text-[var(--gold)] shrink-0" />
+                    <Calendar size={13} className="text-gold shrink-0" />
                     <span>
                       {selectedMember.fecha_nacimiento}
                       {calculateAgeFromBirthdate(selectedMember.fecha_nacimiento) !== null && (
-                        <strong className="ml-1.5 text-[var(--gold)]">
+                        <strong className="ml-1.5 text-gold">
                           ({calculateAgeFromBirthdate(selectedMember.fecha_nacimiento)} años)
                         </strong>
                       )}
@@ -1834,7 +1833,7 @@ function Members() {
                 )}
                 {selectedMember.direccion && (
                   <div className="flex items-start gap-2.5 text-[var(--text-primary)]">
-                    <MapPin size={13} className="text-[var(--gold)] shrink-0 mt-0.5" />
+                    <MapPin size={13} className="text-gold shrink-0 mt-0.5" />
                     <span>{selectedMember.direccion}</span>
                   </div>
                 )}
@@ -1867,7 +1866,7 @@ function Members() {
                       setSelectedMember(null)
                       setMemberToEdit(target)
                     }}
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 text-[var(--gold)] border border-[#D4AF37]/35 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-gold/15 hover:bg-gold/25 text-gold border border-gold/35 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 size={14} />
                     <span>Editar Integrante</span>
@@ -1940,8 +1939,6 @@ function Members() {
           }}
         />
       )}
-
-      <BottomNav />
     </div>
   )
 }

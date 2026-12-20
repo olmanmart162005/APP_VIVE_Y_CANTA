@@ -14,7 +14,6 @@ import {
 } from "lucide-react"
 import { toast } from "react-hot-toast"
 
-import BottomNav from "../components/BottomNav"
 import { getCurrentUser } from "../services/authService"
 import { supabase } from "../lib/supabase"
 
@@ -57,7 +56,7 @@ function Profile() {
     try {
       await supabase.auth.signOut()
       toast.success("Sesión cerrada correctamente")
-      navigate("/", { replace: true })
+      navigate("/acceso", { replace: true })
     } catch (err) {
       console.error(err)
       toast.error("Error al cerrar sesión")
@@ -80,7 +79,7 @@ function Profile() {
         {/* TARJETA DE IDENTIFICACIÓN PRINCIPAL */}
         <div className="bg-[var(--bg-card)] rounded-[32px] shadow-2xl p-6 sm:p-8 text-center relative border border-[var(--border-color)] overflow-hidden">
           {/* ANILLO DE AVATAR PREMIUM CON DEGRADADO METÁLICO */}
-          <div className="w-28 h-28 sm:w-32 sm:h-32 mx-auto relative p-1 rounded-full bg-gradient-to-tr from-[#B8860B] via-[#EEDC82] to-[#D4AF37] shadow-xl">
+          <div className="w-28 h-28 sm:w-32 sm:h-32 mx-auto relative p-1 rounded-full bg-gradient-to-tr from-[#B8860B] via-[#EEDC82] to-gold shadow-xl">
             <div className="w-full h-full rounded-full overflow-hidden bg-[var(--bg-card)] p-0.5">
               {user?.foto ? (
                 <img loading="lazy" decoding="async"
@@ -107,7 +106,7 @@ function Profile() {
           </h2>
 
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
-            <span className="inline-flex items-center text-xs bg-[#D4AF37]/15 text-[#D4AF37] font-bold uppercase tracking-wider px-3.5 py-1 rounded-full border border-[#D4AF37]/30">
+            <span className="inline-flex items-center text-xs bg-gold/15 text-gold font-bold uppercase tracking-wider px-3.5 py-1 rounded-full border border-gold/30">
               {getRoleName(user?.role)}
             </span>
             {user?.activo !== false && (
@@ -187,8 +186,6 @@ function Profile() {
           Cerrar Sesión
         </button>
       </div>
-
-      <BottomNav />
     </div>
   )
 }
@@ -196,7 +193,7 @@ function Profile() {
 function InfoCard({ icon, title, value, isCritical }) {
   return (
     <div className="bg-[var(--bg-card)] rounded-[22px] shadow-md p-4 flex items-center gap-4 border border-[var(--border-color)] overflow-hidden">
-      <div className="bg-[var(--bg-muted)] min-w-[46px] min-h-[46px] rounded-xl flex items-center justify-center text-[var(--gold)] border border-[var(--border-color)] shrink-0">
+      <div className="bg-[var(--bg-muted)] min-w-[46px] min-h-[46px] rounded-xl flex items-center justify-center text-gold border border-[var(--border-color)] shrink-0">
         {icon}
       </div>
 

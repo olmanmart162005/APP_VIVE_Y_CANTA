@@ -14,7 +14,6 @@ import autoTable from "jspdf-autotable"
 import { toast } from "react-hot-toast"
 
 import logoCoro from "../assets/logo.png"
-import BottomNav from "../components/BottomNav"
 import { getCurrentUser } from "../services/authService"
 import { canManageFinance } from "../services/permissions"
 import { supabase } from "../lib/supabase"
@@ -80,12 +79,12 @@ function ModalForm({ item, onClose, onSaved, user }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="w-full max-w-sm rounded-[28px] overflow-hidden bg-[#1A1710] border border-[#D4AF37]/25 shadow-2xl">
+      <div className="w-full max-w-sm rounded-[28px] overflow-hidden bg-[#1A1710] border border-gold/25 shadow-2xl">
         {/* Header */}
-        <div className="px-6 pt-6 pb-5 flex items-center justify-between border-b border-[#D4AF37]/15 bg-gradient-to-r from-[#221F18] to-[#1A1710]">
+        <div className="px-6 pt-6 pb-5 flex items-center justify-between border-b border-gold/15 bg-gradient-to-r from-[#221F18] to-[#1A1710]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#D4AF37]/10 border border-[#D4AF37]/20">
-              <PlusCircle size={16} className="text-[#D4AF37]" />
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-gold/10 border border-gold/20">
+              <PlusCircle size={16} className="text-gold" />
             </div>
             <div>
               <p className="text-[#a89060] text-[9px] font-bold uppercase tracking-widest">Coro Vive y Canta</p>
@@ -94,7 +93,7 @@ function ModalForm({ item, onClose, onSaved, user }) {
               </h2>
             </div>
           </div>
-          <button onClick={onClose} className="text-[#a89060] hover:text-[#D4AF37] transition">
+          <button onClick={onClose} className="text-[#a89060] hover:text-gold transition">
             <X size={18} />
           </button>
         </div>
@@ -416,10 +415,10 @@ function Finance() {
             { label: "Caja 2 · Inversiones", emoji: "📈", stats: inv },
           ].map(({ label, emoji, stats }) => (
             <div key={label} className="card-premium relative overflow-hidden p-5">
-              <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-[#D4AF37]/10 to-transparent rounded-bl-full pointer-events-none" />
+              <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-gold/10 to-transparent rounded-bl-full pointer-events-none" />
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl flex items-center justify-center bg-[var(--gold)]/10 border border-[var(--gold)]/20 text-lg">
+                  <div className="w-11 h-11 rounded-2xl flex items-center justify-center bg-gold/10 border border-gold/20 text-lg">
                     {emoji}
                   </div>
                   <div>
@@ -437,7 +436,7 @@ function Finance() {
               </div>
 
               <div className="mt-5">
-                <p className="text-4xl sm:text-5xl font-black text-[var(--gold)] tracking-tight">L {stats.balance.toLocaleString("en-US", { minimumFractionDigits: 2 })}</p>
+                <p className="text-4xl sm:text-5xl font-black text-gold tracking-tight">L {stats.balance.toLocaleString("en-US", { minimumFractionDigits: 2 })}</p>
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-3">
@@ -552,7 +551,7 @@ function Finance() {
             </select>
 
             <button onClick={loadRecords}
-              className="p-2 bg-[var(--bg-muted)] border border-[var(--border-color)] text-[var(--gold)] rounded-xl hover:bg-[var(--gold)]/10 transition-colors cursor-pointer"
+              className="p-2 bg-[var(--bg-muted)] border border-[var(--border-color)] text-gold rounded-xl hover:bg-gold/10 transition-colors cursor-pointer"
               title="Actualizar">
               <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
             </button>
@@ -561,7 +560,7 @@ function Finance() {
           {/* Tabla (desktop) / Cards (mobile) */}
           {loading ? (
             <div className="py-16 flex justify-center">
-              <Loader2 size={24} className="animate-spin text-[var(--gold)]" />
+              <Loader2 size={24} className="animate-spin text-gold" />
             </div>
           ) : filteredRecords.length === 0 ? (
             <div className="py-16 text-center">
@@ -597,7 +596,7 @@ function Finance() {
                         <td className="px-5 py-3.5">
                           <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-lg border whitespace-nowrap ${
                             r.caja === "operativa"
-                              ? "bg-[var(--gold)]/10 text-[var(--gold)] border-[var(--gold)]/30"
+                              ? "bg-gold/10 text-gold border-gold/30"
                               : "bg-[#BFA15A]/15 text-[#BFA15A] border-[#BFA15A]/30"
                           }`}>
                             {r.caja === "operativa" ? "Caja 1 · Operativa" : "Caja 2 · Inversiones"}
@@ -624,7 +623,7 @@ function Finance() {
                           {canManageFinance(user?.role) && (
                             <div className="flex gap-1.5">
                               <button onClick={() => { setModalItem(r); setShowModal(true) }}
-                                className="p-2 rounded-lg bg-[var(--bg-muted)] text-[var(--gold)] border border-[var(--border-color)] hover:border-[var(--gold)]/50 transition-all cursor-pointer">
+                                className="p-2 rounded-lg bg-[var(--bg-muted)] text-gold border border-[var(--border-color)] hover:border-gold/50 transition-all cursor-pointer">
                                 <Edit3 size={12} />
                               </button>
                               <button onClick={() => handleDelete(r.id)}
@@ -657,7 +656,7 @@ function Finance() {
                       </p>
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className={`text-[9px] font-bold uppercase ${
-                          r.caja === "operativa" ? "text-[var(--gold)]" : "text-[#BFA15A]"
+                          r.caja === "operativa" ? "text-gold" : "text-[#BFA15A]"
                         }`}>
                           {r.caja === "operativa" ? "Caja 1" : "Caja 2"}
                         </span>
@@ -675,7 +674,7 @@ function Finance() {
                       {canManageFinance(user?.role) && (
                         <div className="flex gap-1 mt-1 justify-end">
                           <button onClick={() => { setModalItem(r); setShowModal(true) }}
-                            className="p-1.5 rounded-lg bg-[var(--bg-muted)] text-[var(--gold)] border border-[var(--border-color)] hover:border-[var(--gold)]/50 transition-all cursor-pointer">
+                            className="p-1.5 rounded-lg bg-[var(--bg-muted)] text-gold border border-[var(--border-color)] hover:border-gold/50 transition-all cursor-pointer">
                             <Edit3 size={11} />
                           </button>
                           <button onClick={() => handleDelete(r.id)}
@@ -692,8 +691,6 @@ function Finance() {
           )}
         </div>
       </div>
-
-      <BottomNav />
     </div>
   )
 }

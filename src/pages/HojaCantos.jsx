@@ -20,7 +20,6 @@ import { generateCantoralPdf } from "../lib/cantoral/pdfGenerator"
 import { parseMarkdown } from "../lib/cantoral/markdownParser"
 import logoSrc from "../assets/logo.png"
 
-import BottomNav from "../components/BottomNav"
 import { getCurrentUser } from "../services/authService"
 import { canDeleteCantos, canManageCantos } from "../services/permissions"
 import { supabase } from "../lib/supabase"
@@ -542,12 +541,12 @@ function HojaCantos() {
     return blocks.map((block, blockIndex) => {
       if (block.type === 'separator') {
         return (
-          <div key={blockIndex} className="my-2 h-px w-full bg-[#D4AF37]/30" />
+          <div key={blockIndex} className="my-2 h-px w-full bg-gold/30" />
         )
       }
 
       return (
-        <div key={blockIndex} className={block.type === 'chorus' ? 'space-y-1 mb-2 font-semibold text-[#D4AF37]' : 'space-y-1 mb-2'}>
+        <div key={blockIndex} className={block.type === 'chorus' ? 'space-y-1 mb-2 font-semibold text-gold' : 'space-y-1 mb-2'}>
           {block.lines.map((line, lineIndex) => {
             const trimmed = line.trim()
             if (!trimmed) {
@@ -667,7 +666,7 @@ function HojaCantos() {
     return (
       <div className="min-h-screen bg-[var(--bg-app)] pb-24 text-[var(--text-primary)] flex items-center justify-center">
         <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl flex items-center gap-3 px-5 py-4 shadow-xl">
-          <Loader2 className="animate-spin text-[#D4AF37]" size={20} />
+          <Loader2 className="animate-spin text-gold" size={20} />
           <span className="text-sm font-bold text-[var(--text-primary)]">Cargando módulo de cantos…</span>
         </div>
       </div>
@@ -728,7 +727,7 @@ function HojaCantos() {
                   onClick={() => setActiveTab("form")}
                   className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeTab === "form"
-                      ? "bg-[#D4AF37] text-black shadow-md"
+                      ? "bg-gold text-black shadow-md"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -738,7 +737,7 @@ function HojaCantos() {
                   onClick={() => setActiveTab("preview")}
                   className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     activeTab === "preview"
-                      ? "bg-[#D4AF37] text-black shadow-md"
+                      ? "bg-gold text-black shadow-md"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -792,11 +791,11 @@ function HojaCantos() {
                       return (
                         <div
                           key={section.key}
-                          className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-3.5 transition hover:border-[#D4AF37]/50 shadow-xs"
+                          className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-3.5 transition hover:border-gold/50 shadow-xs"
                           ref={(el) => { suggestionRefs.current[section.key] = el }}
                         >
                           <div className="flex items-center gap-2">
-                            <Music4 size={14} className="text-[#D4AF37]" />
+                            <Music4 size={14} className="text-gold" />
                             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">{section.label}</span>
                             {!isNumericField && (
                               <span className="ml-auto rounded-full bg-[var(--bg-muted)] border border-[var(--border-color)] px-2 py-0.5 text-[9px] font-bold uppercase text-[var(--text-secondary)]">
@@ -819,7 +818,7 @@ function HojaCantos() {
                             />
                             {isSearching && (
                               <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                                <Loader2 size={14} className="animate-spin text-[#D4AF37]" />
+                                <Loader2 size={14} className="animate-spin text-gold" />
                               </span>
                             )}
 
@@ -836,7 +835,7 @@ function HojaCantos() {
                                     }}
                                     className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition hover:bg-[var(--bg-muted)] border-b border-[var(--border-color)] last:border-b-0 cursor-pointer"
                                   >
-                                    <span className="min-w-[28px] rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30 px-1.5 py-0.5 text-center text-[10px] font-bold text-[#D4AF37]">
+                                    <span className="min-w-[28px] rounded-full bg-gold/15 border border-gold/30 px-1.5 py-0.5 text-center text-[10px] font-bold text-gold">
                                       {song.numero}
                                     </span>
                                     <span className="flex-1 truncate text-xs font-semibold text-[var(--text-primary)]">{song.titulo}</span>
@@ -853,7 +852,7 @@ function HojaCantos() {
                           <div className="mt-2 min-h-[18px] text-[11px] text-[var(--text-secondary)]">
                             {result?.kind === "found" && result.matches?.length ? (
                               <div className="space-y-1">
-                                <div className="font-bold text-[#D4AF37]">{result.value} • {result.firstTitle}</div>
+                                <div className="font-bold text-gold">{result.value} • {result.firstTitle}</div>
                                 {result.matches.length > 1 && (
                                   <div className="flex flex-wrap gap-1.5">
                                     {result.matches.map((item) => (
@@ -861,7 +860,7 @@ function HojaCantos() {
                                         key={`${section.key}-${item.numero}`}
                                         type="button"
                                         onClick={() => handleFieldChange(section.key, String(item.numero))}
-                                        className="rounded-full border border-[var(--border-color)] bg-[var(--bg-muted)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-primary)] hover:border-[#D4AF37] cursor-pointer"
+                                        className="rounded-full border border-[var(--border-color)] bg-[var(--bg-muted)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-primary)] hover:border-gold cursor-pointer"
                                       >
                                         {item.numero}
                                       </button>
@@ -870,7 +869,7 @@ function HojaCantos() {
                                 )}
                               </div>
                             ) : result?.kind === "title-search" ? (
-                              <span className="text-[#D4AF37]">Selecciona un canto de la lista desplegable</span>
+                              <span className="text-gold">Selecciona un canto de la lista desplegable</span>
                             ) : result?.kind === "not-found" ? (
                               <span className="text-amber-500 font-semibold">Canto no encontrado en el repertorio</span>
                             ) : result?.kind === "custom" ? (
@@ -896,7 +895,7 @@ function HojaCantos() {
               {/* VISTA PREVIA COMPACTA */}
               <div className={`${activeTab === "preview" ? "block" : "hidden"} lg:block`}>
                 <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-muted)]/50 p-4 sticky top-4">
-                  <div className="flex items-center gap-2 text-[#D4AF37]">
+                  <div className="flex items-center gap-2 text-gold">
                     <Sparkles size={16} />
                     <span className="text-[10px] font-bold uppercase tracking-wider">Vista previa compacta</span>
                   </div>
@@ -909,15 +908,15 @@ function HojaCantos() {
                       </div>
                       <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)] px-2.5 py-1.5 text-right text-[11px] text-[var(--text-secondary)]">
                         <div>{formatDate(fecha) || "Fecha"}</div>
-                        <div className="font-bold text-[#D4AF37]">{hora || "Hora"}</div>
+                        <div className="font-bold text-gold">{hora || "Hora"}</div>
                       </div>
                     </div>
 
                     <div className="mt-3 space-y-1.5 text-xs text-[var(--text-primary)]">
-                      <div className="flex items-center gap-2"><CalendarDays size={13} className="text-[#D4AF37]" /> {formatDate(fecha) || "Fecha pendiente"}</div>
-                      <div className="flex items-center gap-2"><Clock3 size={13} className="text-[#D4AF37]" /> {hora || "Hora pendiente"}</div>
-                      <div className="flex items-center gap-2"><MapPin size={13} className="text-[#D4AF37]" /> {lugar || "Lugar pendiente"}</div>
-                      {observaciones ? <div className="flex items-start gap-2"><MessageSquareText size={13} className="text-[#D4AF37] mt-0.5 shrink-0" /> {observaciones}</div> : null}
+                      <div className="flex items-center gap-2"><CalendarDays size={13} className="text-gold" /> {formatDate(fecha) || "Fecha pendiente"}</div>
+                      <div className="flex items-center gap-2"><Clock3 size={13} className="text-gold" /> {hora || "Hora pendiente"}</div>
+                      <div className="flex items-center gap-2"><MapPin size={13} className="text-gold" /> {lugar || "Lugar pendiente"}</div>
+                      {observaciones ? <div className="flex items-start gap-2"><MessageSquareText size={13} className="text-gold mt-0.5 shrink-0" /> {observaciones}</div> : null}
                     </div>
 
                     <div className="mt-3.5 space-y-1.5 max-h-[420px] overflow-y-auto pr-1">
@@ -943,12 +942,12 @@ function HojaCantos() {
               <h2 className="title-professional text-xl sm:text-2xl font-bold text-[var(--text-primary)]">Hojas de Cantos Registradas</h2>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <label className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)] px-3 py-2 text-xs focus-within:border-[#D4AF37]">
-                <Search size={14} className="text-[#D4AF37]" />
+              <label className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)] px-3 py-2 text-xs focus-within:border-gold">
+                <Search size={14} className="text-gold" />
                 <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Buscar celebración o fecha..." className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)]" />
               </label>
-              <label className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)] px-3 py-2 text-xs focus-within:border-[#D4AF37]">
-                <Filter size={14} className="text-[#D4AF37]" />
+              <label className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)] px-3 py-2 text-xs focus-within:border-gold">
+                <Filter size={14} className="text-gold" />
                 <select value={celebrationFilter} onChange={(e) => setCelebrationFilter(e.target.value)} className="bg-transparent text-xs text-[var(--text-primary)] outline-none">
                   <option value="todos" className="bg-[var(--bg-card)] text-[var(--text-primary)]">Todas las celebraciones</option>
                   {CELEBRATIONS.map((option) => (
@@ -961,7 +960,7 @@ function HojaCantos() {
 
           {filteredRecords.length === 0 ? (
             <div className="mt-4 rounded-2xl border border-dashed border-[var(--border-color)] bg-[var(--bg-muted)]/40 py-12 text-center text-sm text-[var(--text-secondary)]">
-              <FileText size={32} className="mx-auto mb-2 text-[#D4AF37]" />
+              <FileText size={32} className="mx-auto mb-2 text-gold" />
               <p className="font-bold text-[var(--text-primary)]">Todavía no hay hojas de cantos registradas.</p>
               <p className="text-xs text-[var(--text-secondary)] mt-1">Crea una nueva hoja para comenzar la planificación litúrgica.</p>
             </div>
@@ -970,23 +969,23 @@ function HojaCantos() {
               {filteredRecords.map((item) => {
                 const details = detailMap[item.id] || []
                 return (
-                  <div key={item.id} className="card-premium p-5 transition hover:border-[#D4AF37]/50 shadow-md">
+                  <div key={item.id} className="card-premium p-5 transition hover:border-gold/50 shadow-md">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30 inline-block">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30 inline-block">
                           {item.celebracion || "Celebración"}
                         </span>
                         <h3 className="title-professional text-lg font-bold text-[var(--text-primary)] mt-1.5">
                           {formatDate(item.fecha) || "Fecha pendiente"}
                         </h3>
                         <p className="mt-1 text-xs text-[var(--text-secondary)] flex items-center gap-1">
-                          <MapPin size={12} className="text-[#D4AF37]" />
+                          <MapPin size={12} className="text-gold" />
                           {item.lugar || "Lugar pendiente"}
                         </p>
                       </div>
                       <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)] px-3 py-2 text-right text-xs text-[var(--text-secondary)]">
                         <div className="font-bold text-[var(--text-primary)]">{item.hora ? String(item.hora).slice(0, 5) : "--:--"}</div>
-                        <div className="font-bold text-[#D4AF37] text-[10px] uppercase mt-0.5">{details.length} cantos</div>
+                        <div className="font-bold text-gold text-[10px] uppercase mt-0.5">{details.length} cantos</div>
                       </div>
                     </div>
 
@@ -1035,7 +1034,7 @@ function HojaCantos() {
 
             <div className="max-h-[90vh] overflow-y-auto p-5 sm:p-6 pt-14">
               <div className="mb-4 border-b border-[var(--border-color)] pb-4">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gold">
                   Vista de Cantoral
                 </span>
                 <h3 className="title-professional text-2xl font-bold text-[var(--text-primary)] mt-1">
@@ -1045,10 +1044,10 @@ function HojaCantos() {
 
               <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-muted)] p-4 text-xs">
                 <div className="grid gap-2.5 sm:grid-cols-2">
-                  <div><span className="font-bold text-[#D4AF37]">Fecha:</span> {formatDate(selectedRecord.fecha)}</div>
-                  <div><span className="font-bold text-[#D4AF37]">Hora:</span> {selectedRecord.hora}</div>
-                  <div><span className="font-bold text-[#D4AF37]">Lugar:</span> {selectedRecord.lugar || "—"}</div>
-                  <div><span className="font-bold text-[#D4AF37]">Observaciones:</span> {selectedRecord.observaciones || "—"}</div>
+                  <div><span className="font-bold text-gold">Fecha:</span> {formatDate(selectedRecord.fecha)}</div>
+                  <div><span className="font-bold text-gold">Hora:</span> {selectedRecord.hora}</div>
+                  <div><span className="font-bold text-gold">Lugar:</span> {selectedRecord.lugar || "—"}</div>
+                  <div><span className="font-bold text-gold">Observaciones:</span> {selectedRecord.observaciones || "—"}</div>
                 </div>
               </div>
 
@@ -1065,7 +1064,7 @@ function HojaCantos() {
                     <div key={`${selectedRecord.id}-${index}`} className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-muted)] p-3.5 text-xs">
                       <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">{sectionLabel}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-gold">{sectionLabel}</p>
                           <p className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
                             {isNumeric ? `${rawValue}${song?.titulo ? ` • ${song.titulo}` : ''}` : rawValue || 'Texto libre'}
                           </p>
@@ -1080,7 +1079,7 @@ function HojaCantos() {
                       <div className="space-y-1 text-xs leading-5 text-[var(--text-primary)] mt-2 border-t border-[var(--border-color)] pt-2 font-mono">
                         {loadingLyrics[rawValue] ? (
                           <div className="flex items-center gap-2 text-[var(--text-secondary)]">
-                            <Loader2 size={13} className="animate-spin text-[#D4AF37]" /> Cargando letra…
+                            <Loader2 size={13} className="animate-spin text-gold" /> Cargando letra…
                           </div>
                         ) : contentText ? (
                           renderPreviewText(contentText)
@@ -1106,8 +1105,6 @@ function HojaCantos() {
           </div>
         </div>
       )}
-
-      <BottomNav />
     </div>
   )
 }

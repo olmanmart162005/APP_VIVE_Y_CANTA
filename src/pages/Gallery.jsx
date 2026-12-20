@@ -27,7 +27,6 @@ import {
 } from "lucide-react"
 import { toast } from "react-hot-toast"
 
-import BottomNav from "../components/BottomNav"
 import { getCurrentUser } from "../services/authService"
 import { canManageGallery, canDeleteGallery } from "../services/permissions"
 import {
@@ -737,7 +736,7 @@ function Gallery() {
                       // Cancelado por el usuario
                     }
                   }}
-                  className="mt-1 px-3 py-1.5 rounded-lg bg-[#D4AF37] text-[#111111] font-extrabold text-[11px] uppercase tracking-wider text-center cursor-pointer"
+                  className="mt-1 px-3 py-1.5 rounded-lg bg-gold text-[#111111] font-extrabold text-[11px] uppercase tracking-wider text-center cursor-pointer"
                 >
                   Abrir / Guardar en Google Fotos
                 </button>
@@ -916,12 +915,12 @@ function Gallery() {
                       type="button"
                       disabled={downloadingAlbum}
                       onClick={(e) => handleDownloadAlbum(activeAlbum, e)}
-                      className="px-3.5 py-2 rounded-2xl bg-[#111111]/85 hover:bg-[#111111] text-[#D4AF37] border border-[#D4AF37]/40 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-md disabled:opacity-60"
+                      className="px-3.5 py-2 rounded-2xl bg-[#111111]/85 hover:bg-[#111111] text-gold border border-gold/40 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-md disabled:opacity-60"
                       title="Descargar fotografías de este álbum en calidad original"
                     >
                       {downloadingAlbum ? (
                         <>
-                          <Loader2 size={15} className="animate-spin text-[#D4AF37]" />
+                          <Loader2 size={15} className="animate-spin text-gold" />
                           <span>
                             Descargando ({albumDownloadProgress.current}/{albumDownloadProgress.total})…
                           </span>
@@ -944,7 +943,7 @@ function Gallery() {
                       }}
                       className="btn-secondary !py-2 !px-3.5 text-xs inline-flex items-center gap-1.5 bg-black/80 text-[#F5F0E6] border-black/40 cursor-pointer"
                     >
-                      <FolderOpen size={15} className="text-[#D4AF37]" />
+                      <FolderOpen size={15} className="text-gold" />
                       <span>Organizar en Álbum</span>
                     </button>
                   )}
@@ -956,7 +955,7 @@ function Gallery() {
                           resetCreateModalState()
                           setShowAddPhotosModal(true)
                         }}
-                        className="btn-primary !py-2 !px-4 text-xs inline-flex items-center gap-1.5 bg-[#111111] !text-[#D4AF37] hover:bg-[#252525] border border-[#D4AF37]/40 cursor-pointer shadow-md"
+                        className="btn-primary !py-2 !px-4 text-xs inline-flex items-center gap-1.5 bg-[#111111] !text-gold hover:bg-[#252525] border border-gold/40 cursor-pointer shadow-md"
                       >
                         <Plus size={16} />
                         <span>Agregar Fotografías</span>
@@ -1059,7 +1058,7 @@ function Gallery() {
                     resetCreateModalState()
                     setShowCreateModal(true)
                   }}
-                  className="w-full md:w-auto px-6 py-3.5 rounded-2xl bg-[#111111] hover:bg-[#252525] text-[#D4AF37] border border-[#D4AF37]/40 font-bold text-xs sm:text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2.5 shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                  className="w-full md:w-auto px-6 py-3.5 rounded-2xl bg-[#111111] hover:bg-[#252525] text-gold border border-gold/40 font-bold text-xs sm:text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2.5 shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                 >
                   <Plus size={19} strokeWidth={2.5} />
                   <span>Crear Álbum</span>
@@ -1076,7 +1075,7 @@ function Gallery() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         {loading ? (
           <div className="card-premium p-14 text-center flex flex-col items-center justify-center gap-3">
-            <Loader2 className="animate-spin text-[#D4AF37]" size={32} />
+            <Loader2 className="animate-spin text-gold" size={32} />
             <p className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
               Cargando álbumes fotográficos oficiales…
             </p>
@@ -1088,7 +1087,7 @@ function Gallery() {
           <div className="space-y-6">
             {activePhotos.length === 0 ? (
               <div className="card-premium text-center py-16 px-6 max-w-xl mx-auto">
-                <div className="w-16 h-16 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center mx-auto mb-4 border border-[#D4AF37]/30">
+                <div className="w-16 h-16 rounded-full bg-gold/15 text-gold flex items-center justify-center mx-auto mb-4 border border-gold/30">
                   <ImageIcon size={30} />
                 </div>
                 <h2 className="title-professional text-xl font-bold text-[var(--text-primary)]">
@@ -1117,7 +1116,7 @@ function Gallery() {
                   return (
                     <div
                       key={photo.id || idx}
-                      className="card-premium overflow-hidden group relative flex flex-col justify-between transition-all duration-200 hover:shadow-xl hover:border-[#D4AF37]/60"
+                      className="card-premium overflow-hidden group relative flex flex-col justify-between transition-all duration-200 hover:shadow-xl hover:border-gold/60"
                     >
                       <div
                         onClick={() => setLightboxIndex(idx)}
@@ -1136,7 +1135,7 @@ function Gallery() {
                             #{idx + 1}
                           </span>
                           {isCurrentCover && (
-                            <span className="px-2 py-0.5 rounded-lg bg-[#D4AF37] text-[#111111] text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 shadow-sm">
+                            <span className="px-2 py-0.5 rounded-lg bg-gold text-[#111111] text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 shadow-sm">
                               <Star size={10} fill="#111111" />
                               Portada
                             </span>
@@ -1145,7 +1144,7 @@ function Gallery() {
 
                         {/* Overlay de ampliación al pasar el cursor */}
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <span className="p-2.5 rounded-full bg-black/75 text-[#D4AF37] border border-[#D4AF37]/40 backdrop-blur-xs">
+                          <span className="p-2.5 rounded-full bg-black/75 text-gold border border-gold/40 backdrop-blur-xs">
                             <ZoomIn size={20} />
                           </span>
                         </div>
@@ -1165,7 +1164,7 @@ function Gallery() {
                             type="button"
                             disabled={downloadingPhotoId === (photo.id || photo.imagen_url)}
                             onClick={(e) => handleDownloadPhoto(photo, e)}
-                            className="px-2 py-1.5 rounded-lg bg-[#D4AF37]/15 text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#111111] transition-colors inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer disabled:opacity-60"
+                            className="px-2 py-1.5 rounded-lg bg-gold/15 text-gold hover:bg-gold hover:text-[#111111] transition-colors inline-flex items-center gap-1 text-[10px] font-bold cursor-pointer disabled:opacity-60"
                             title="Descargar foto en resolución original a Galería / Fotos"
                           >
                             {downloadingPhotoId === (photo.id || photo.imagen_url) ? (
@@ -1182,7 +1181,7 @@ function Gallery() {
                                 e.stopPropagation()
                                 handleQuickSetCover(photo)
                               }}
-                              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[#D4AF37] hover:bg-[#D4AF37]/10 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-gold hover:bg-gold/10 transition-colors cursor-pointer"
                               title="Usar esta fotografía como portada del álbum"
                             >
                               <Star size={14} />
@@ -1221,7 +1220,7 @@ function Gallery() {
                 <div className="lg:col-span-5 relative">
                   <Search
                     size={16}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--gold)] pointer-events-none"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gold pointer-events-none"
                   />
                   <input
                     type="text"
@@ -1243,7 +1242,7 @@ function Gallery() {
                 {/* Filtro por Año */}
                 <div className="lg:col-span-2 relative">
                   <div className="flex items-center gap-1.5">
-                    <Filter size={14} className="text-[var(--gold)] shrink-0 hidden sm:block" />
+                    <Filter size={14} className="text-gold shrink-0 hidden sm:block" />
                     <select
                       value={selectedYear}
                       onChange={(e) => setSelectedYear(e.target.value)}
@@ -1283,7 +1282,7 @@ function Gallery() {
                 {/* Ordenar por */}
                 <div className="lg:col-span-2 relative">
                   <div className="flex items-center gap-1.5">
-                    <ArrowUpDown size={14} className="text-[var(--gold)] shrink-0 hidden sm:block" />
+                    <ArrowUpDown size={14} className="text-gold shrink-0 hidden sm:block" />
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value)}
@@ -1304,7 +1303,7 @@ function Gallery() {
             {albums.length === 0 ? (
               /* ESTADO VACÍO CUANDO TODAVÍA NO EXISTEN ÁLBUMES */
               <div className="card-premium text-center py-16 px-6 max-w-xl mx-auto">
-                <div className="w-16 h-16 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center mx-auto mb-4 border border-[#D4AF37]/30">
+                <div className="w-16 h-16 rounded-full bg-gold/15 text-gold flex items-center justify-center mx-auto mb-4 border border-gold/30">
                   <FolderPlus size={32} />
                 </div>
                 <h2 className="title-professional text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
@@ -1329,7 +1328,7 @@ function Gallery() {
             ) : filteredAlbums.length === 0 ? (
               /* SIN RESULTADOS EN EL FILTRO */
               <div className="card-premium text-center py-14 px-6 max-w-lg mx-auto">
-                <Search size={28} className="text-[#D4AF37] mx-auto mb-3 opacity-80" />
+                <Search size={28} className="text-gold mx-auto mb-3 opacity-80" />
                 <h3 className="title-professional text-lg font-bold text-[var(--text-primary)]">
                   No se encontraron álbumes con esos criterios
                 </h3>
@@ -1354,7 +1353,7 @@ function Gallery() {
                   <div
                     key={album.id}
                     onClick={() => setActiveAlbumId(album.id)}
-                    className="card-premium overflow-hidden group flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:border-[#D4AF37]/60 cursor-pointer"
+                    className="card-premium overflow-hidden group flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:border-gold/60 cursor-pointer"
                   >
                     {/* Fotografía de Portada del Álbum */}
                     <div className="relative aspect-16/10 w-full overflow-hidden bg-[#111111]">
@@ -1366,7 +1365,7 @@ function Gallery() {
                           loading="lazy"
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-[#D4AF37]/50 gap-2">
+                        <div className="w-full h-full flex flex-col items-center justify-center text-gold/50 gap-2">
                           <Images size={38} />
                           <span className="text-[10px] font-bold uppercase tracking-widest">
                             Sin portada
@@ -1378,7 +1377,7 @@ function Gallery() {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
                       {/* Badge superior derecho: Cantidad de fotografías */}
-                      <div className="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-black/75 text-[#D4AF37] border border-[#D4AF37]/40 backdrop-blur-md text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1.5 shadow-lg">
+                      <div className="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-black/75 text-gold border border-gold/40 backdrop-blur-md text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1.5 shadow-lg">
                         <Images size={13} />
                         <span>
                           {album.fotos_count}{" "}
@@ -1403,7 +1402,7 @@ function Gallery() {
                       {/* Lugar sobre la base de la imagen si existe */}
                       {album.lugar && (
                         <div className="absolute bottom-3 left-4 right-4 flex items-center gap-1.5 text-[#F5F0E6] text-xs font-semibold drop-shadow">
-                          <MapPin size={13} className="text-[#D4AF37] shrink-0" />
+                          <MapPin size={13} className="text-gold shrink-0" />
                           <span className="truncate">{album.lugar}</span>
                         </div>
                       )}
@@ -1412,12 +1411,12 @@ function Gallery() {
                     {/* Cuerpo de la tarjeta del álbum */}
                     <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                       <div>
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--gold)] uppercase tracking-wider mb-1.5">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-gold uppercase tracking-wider mb-1.5">
                           <Calendar size={12} />
                           <span>{formatActivityDate(album.fecha_actividad)}</span>
                         </div>
 
-                        <h3 className="title-professional text-lg sm:text-xl font-bold text-[var(--text-primary)] group-hover:text-[var(--gold)] transition-colors uppercase tracking-tight line-clamp-1">
+                        <h3 className="title-professional text-lg sm:text-xl font-bold text-[var(--text-primary)] group-hover:text-gold transition-colors uppercase tracking-tight line-clamp-1">
                           {album.nombre}
                         </h3>
 
@@ -1445,7 +1444,7 @@ function Gallery() {
                             e.stopPropagation()
                             setActiveAlbumId(album.id)
                           }}
-                          className="px-4 py-2 rounded-xl bg-[#D4AF37]/15 group-hover:bg-[#D4AF37] text-[var(--gold)] group-hover:text-[#111111] border border-[#D4AF37]/40 text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                          className="px-4 py-2 rounded-xl bg-gold/15 group-hover:bg-gold text-gold group-hover:text-[#111111] border border-gold/40 text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5 transition-all cursor-pointer"
                         >
                           <FolderOpen size={14} />
                           <span>Ver Álbum</span>
@@ -1568,10 +1567,10 @@ function Gallery() {
                     <img loading="lazy" decoding="async"
                       src={createForm.coverPreview}
                       alt="Portada personalizada"
-                      className="w-12 h-12 rounded-xl object-cover border border-[#D4AF37]"
+                      className="w-12 h-12 rounded-xl object-cover border border-gold"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center shrink-0">
                       <Star size={18} />
                     </div>
                   )}
@@ -1627,7 +1626,7 @@ function Gallery() {
                   <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     Selección de Múltiples Fotografías <span className="text-red-400">*</span>
                   </label>
-                  <span className="text-[11px] font-bold text-[var(--gold)]">
+                  <span className="text-[11px] font-bold text-gold">
                     {selectedFiles.length}{" "}
                     {selectedFiles.length === 1 ? "imagen seleccionada" : "imágenes seleccionadas"}
                   </span>
@@ -1646,11 +1645,11 @@ function Gallery() {
                   onClick={() => {
                     if (!uploading) multiplePhotosInputRef.current?.click()
                   }}
-                  className={`rounded-2xl border-2 border-dashed border-[var(--border-color)] hover:border-[var(--gold)] bg-[var(--bg-muted)]/40 p-5 text-center transition-all ${
+                  className={`rounded-2xl border-2 border-dashed border-[var(--border-color)] hover:border-gold bg-[var(--bg-muted)]/40 p-5 text-center transition-all ${
                     uploading ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
                   }`}
                 >
-                  <div className="w-11 h-11 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center mx-auto mb-2 border border-[#D4AF37]/30">
+                  <div className="w-11 h-11 rounded-full bg-gold/15 text-gold flex items-center justify-center mx-auto mb-2 border border-gold/30">
                     <Upload size={20} />
                   </div>
                   <p className="font-bold text-xs sm:text-sm text-[var(--text-primary)]">
@@ -1663,18 +1662,18 @@ function Gallery() {
 
                 {/* Barra de Progreso General durante la subida */}
                 {uploading && (
-                  <div className="mt-4 p-3.5 rounded-2xl bg-[var(--bg-muted)] border border-[#D4AF37]/40 space-y-2">
+                  <div className="mt-4 p-3.5 rounded-2xl bg-[var(--bg-muted)] border border-gold/40 space-y-2">
                     <div className="flex items-center justify-between text-xs font-bold">
                       <span className="text-[var(--text-primary)] flex items-center gap-2">
-                        <Loader2 size={15} className="animate-spin text-[#D4AF37]" />
+                        <Loader2 size={15} className="animate-spin text-gold" />
                         Subiendo fotografías a Supabase Storage ({overallProgress.completed} de{" "}
                         {overallProgress.total})
                       </span>
-                      <span className="text-[#D4AF37]">{overallProgress.percent}%</span>
+                      <span className="text-gold">{overallProgress.percent}%</span>
                     </div>
                     <div className="w-full h-2.5 rounded-full bg-black/40 overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#BFA15A] to-[#D4AF37] transition-all duration-300"
+                        className="h-full bg-gradient-to-r from-[#BFA15A] to-gold transition-all duration-300"
                         style={{ width: `${overallProgress.percent}%` }}
                       />
                     </div>
@@ -1691,7 +1690,7 @@ function Gallery() {
                           key={item.id}
                           className={`relative rounded-xl overflow-hidden border bg-[var(--bg-muted)] flex flex-col justify-between ${
                             isChosenCover
-                              ? "border-[#D4AF37] ring-1 ring-[#D4AF37]"
+                              ? "border-gold ring-1 ring-gold"
                               : "border-[var(--border-color)]"
                           }`}
                         >
@@ -1709,7 +1708,7 @@ function Gallery() {
                                 onClick={() => setCreateForm((p) => ({ ...p, coverIndex: idx }))}
                                 className={`absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer ${
                                   isChosenCover
-                                    ? "bg-[#D4AF37] text-[#111111]"
+                                    ? "bg-gold text-[#111111]"
                                     : "bg-black/70 text-white hover:bg-black/90"
                                 }`}
                                 title="Usar esta imagen como portada del álbum"
@@ -1736,7 +1735,7 @@ function Gallery() {
                               <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center p-2 text-center">
                                 {item.status === "optimizing" && (
                                   <>
-                                    <Loader2 size={16} className="animate-spin text-[#D4AF37]" />
+                                    <Loader2 size={16} className="animate-spin text-gold" />
                                     <span className="text-[10px] font-bold text-[#F5F0E6] mt-1">
                                       Optimizando…
                                     </span>
@@ -1744,8 +1743,8 @@ function Gallery() {
                                 )}
                                 {item.status === "uploading" && (
                                   <>
-                                    <Loader2 size={16} className="animate-spin text-[#D4AF37]" />
-                                    <span className="text-[10px] font-bold text-[#D4AF37] mt-1">
+                                    <Loader2 size={16} className="animate-spin text-gold" />
+                                    <span className="text-[10px] font-bold text-gold mt-1">
                                       Subiendo {item.progress}%
                                     </span>
                                   </>
@@ -1787,7 +1786,7 @@ function Gallery() {
                                     ? "bg-red-500"
                                     : item.status === "completed"
                                     ? "bg-emerald-500"
-                                    : "bg-[#D4AF37]"
+                                    : "bg-gold"
                                 }`}
                                 style={{ width: `${item.progress || 0}%` }}
                               />
@@ -1896,9 +1895,9 @@ function Gallery() {
                 onClick={() => {
                   if (!uploading) addMorePhotosInputRef.current?.click()
                 }}
-                className="rounded-2xl border-2 border-dashed border-[var(--border-color)] hover:border-[var(--gold)] bg-[var(--bg-muted)]/40 p-6 text-center cursor-pointer transition-all"
+                className="rounded-2xl border-2 border-dashed border-[var(--border-color)] hover:border-gold bg-[var(--bg-muted)]/40 p-6 text-center cursor-pointer transition-all"
               >
-                <div className="w-12 h-12 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center mx-auto mb-2 border border-[#D4AF37]/30">
+                <div className="w-12 h-12 rounded-full bg-gold/15 text-gold flex items-center justify-center mx-auto mb-2 border border-gold/30">
                   <Upload size={22} />
                 </div>
                 <p className="font-bold text-xs sm:text-sm text-[var(--text-primary)]">
@@ -1910,17 +1909,17 @@ function Gallery() {
               </div>
 
               {uploading && (
-                <div className="p-3.5 rounded-2xl bg-[var(--bg-muted)] border border-[#D4AF37]/40 space-y-2">
+                <div className="p-3.5 rounded-2xl bg-[var(--bg-muted)] border border-gold/40 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span className="flex items-center gap-2">
-                      <Loader2 size={14} className="animate-spin text-[#D4AF37]" />
+                      <Loader2 size={14} className="animate-spin text-gold" />
                       Subiendo {overallProgress.completed} de {overallProgress.total} fotografías…
                     </span>
-                    <span className="text-[#D4AF37]">{overallProgress.percent}%</span>
+                    <span className="text-gold">{overallProgress.percent}%</span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-black/40 overflow-hidden">
                     <div
-                      className="h-full bg-[#D4AF37] transition-all duration-300"
+                      className="h-full bg-gold transition-all duration-300"
                       style={{ width: `${overallProgress.percent}%` }}
                     />
                   </div>
@@ -1952,7 +1951,7 @@ function Gallery() {
                             ) : item.status === "error" ? (
                               <AlertTriangle size={18} className="text-red-400" />
                             ) : (
-                              <Loader2 size={16} className="animate-spin text-[#D4AF37]" />
+                              <Loader2 size={16} className="animate-spin text-gold" />
                             )}
                           </div>
                         )}
@@ -2098,20 +2097,20 @@ function Gallery() {
                   <button
                     type="button"
                     onClick={() => editCoverInputRef.current?.click()}
-                    className="text-[11px] font-bold text-[var(--gold)] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-gold hover:underline cursor-pointer"
                   >
                     + Subir nueva portada desde dispositivo
                   </button>
                 </div>
 
                 {editForm.newCoverPreview ? (
-                  <div className="relative rounded-2xl overflow-hidden aspect-video border border-[#D4AF37]">
+                  <div className="relative rounded-2xl overflow-hidden aspect-video border border-gold">
                     <img loading="lazy" decoding="async"
                       src={editForm.newCoverPreview}
                       alt="Nueva portada"
                       className="w-full h-full object-cover"
                     />
-                    <span className="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-black/80 text-[#D4AF37] text-[10px] font-bold">
+                    <span className="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-black/80 text-gold text-[10px] font-bold">
                       Nueva portada seleccionada
                     </span>
                   </div>
@@ -2132,14 +2131,14 @@ function Gallery() {
                           }
                           className={`relative aspect-square rounded-xl overflow-hidden cursor-pointer border-2 transition-all ${
                             isSelected
-                              ? "border-[#D4AF37] scale-[0.98]"
+                              ? "border-gold scale-[0.98]"
                               : "border-transparent opacity-70 hover:opacity-100"
                           }`}
                         >
                           <img loading="lazy" decoding="async" src={photo.imagen_url} alt="" className="w-full h-full object-cover" />
                           {isSelected && (
-                            <div className="absolute inset-0 bg-[#D4AF37]/25 flex items-center justify-center">
-                              <span className="p-1 rounded-full bg-[#D4AF37] text-[#111111]">
+                            <div className="absolute inset-0 bg-gold/25 flex items-center justify-center">
+                              <span className="p-1 rounded-full bg-gold text-[#111111]">
                                 <Star size={12} fill="#111111" />
                               </span>
                             </div>
@@ -2339,7 +2338,7 @@ function Gallery() {
           <div className="px-4 sm:px-8 py-4 flex items-center justify-between border-b border-white/10 bg-black/50">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-[#D4AF37] text-[#111111] text-[11px] font-extrabold">
+                <span className="px-2.5 py-0.5 rounded-full bg-gold text-[#111111] text-[11px] font-extrabold">
                   {lightboxIndex + 1} / {activePhotos.length}
                 </span>
                 <h4 className="text-sm sm:text-base font-bold text-[#F5F0E6] truncate">
@@ -2372,7 +2371,7 @@ function Gallery() {
                   e.stopPropagation()
                   goPrevPhoto()
                 }}
-                className="absolute left-3 sm:left-6 z-20 w-11 h-11 rounded-full bg-black/70 hover:bg-[#D4AF37] text-white hover:text-[#111111] border border-white/20 flex items-center justify-center transition-all cursor-pointer shadow-lg"
+                className="absolute left-3 sm:left-6 z-20 w-11 h-11 rounded-full bg-black/70 hover:bg-gold text-white hover:text-[#111111] border border-white/20 flex items-center justify-center transition-all cursor-pointer shadow-lg"
                 title="Fotografía anterior (←)"
               >
                 <ChevronLeft size={24} />
@@ -2393,7 +2392,7 @@ function Gallery() {
                   e.stopPropagation()
                   goNextPhoto()
                 }}
-                className="absolute right-3 sm:right-6 z-20 w-11 h-11 rounded-full bg-black/70 hover:bg-[#D4AF37] text-white hover:text-[#111111] border border-white/20 flex items-center justify-center transition-all cursor-pointer shadow-lg"
+                className="absolute right-3 sm:right-6 z-20 w-11 h-11 rounded-full bg-black/70 hover:bg-gold text-white hover:text-[#111111] border border-white/20 flex items-center justify-center transition-all cursor-pointer shadow-lg"
                 title="Fotografía siguiente (→)"
               >
                 <ChevronRight size={24} />
@@ -2418,7 +2417,7 @@ function Gallery() {
                   <button
                     type="button"
                     onClick={() => handleQuickSetCover(currentLightboxPhoto)}
-                    className="px-3.5 py-2 rounded-xl bg-[#D4AF37]/20 hover:bg-[#D4AF37] text-[#D4AF37] hover:text-[#111111] border border-[#D4AF37]/40 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-gold/20 hover:bg-gold text-gold hover:text-[#111111] border border-gold/40 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer"
                   >
                     <Star size={14} />
                     <span>Usar como Portada</span>
@@ -2432,7 +2431,7 @@ function Gallery() {
                   (currentLightboxPhoto.id || currentLightboxPhoto.imagen_url)
                 }
                 onClick={(e) => handleDownloadPhoto(currentLightboxPhoto, e)}
-                className="px-4 py-2 rounded-xl bg-[#D4AF37] hover:bg-[#BFA15A] text-[#111111] text-xs font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-lg disabled:opacity-60"
+                className="px-4 py-2 rounded-xl bg-gold hover:bg-[#BFA15A] text-[#111111] text-xs font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-lg disabled:opacity-60"
                 title="Guardar fotografía en Galería / Fotos en calidad original"
               >
                 {downloadingPhotoId ===
@@ -2469,9 +2468,9 @@ function Gallery() {
          ===================================================================== */}
       {iosSaveModalData && (
         <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-          <div className="bg-[#111111] border border-[#D4AF37]/40 w-full max-w-md rounded-[28px] p-5 sm:p-6 shadow-2xl space-y-4 text-center animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-[#111111] border border-gold/40 w-full max-w-md rounded-[28px] p-5 sm:p-6 shadow-2xl space-y-4 text-center animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between">
-              <span className="px-3 py-1 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30 text-[10px] font-extrabold uppercase tracking-wider">
+              <span className="px-3 py-1 rounded-full bg-gold/15 text-gold border border-gold/30 text-[10px] font-extrabold uppercase tracking-wider">
                 Calidad Original • Fotos iOS
               </span>
               <button
@@ -2492,7 +2491,7 @@ function Gallery() {
                 <button
                   type="button"
                   onClick={handleIosShareFromModal}
-                  className="w-full py-3.5 px-4 rounded-2xl bg-[#D4AF37] hover:bg-[#BFA15A] text-[#111111] font-extrabold text-xs sm:text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-xl cursor-pointer"
+                  className="w-full py-3.5 px-4 rounded-2xl bg-gold hover:bg-[#BFA15A] text-[#111111] font-extrabold text-xs sm:text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-xl cursor-pointer"
                 >
                   <Download size={17} strokeWidth={2.5} />
                   <span> Abrir menú y tocar «Guardar imagen»</span>
@@ -2511,15 +2510,15 @@ function Gallery() {
               />
             </div>
 
-            <div className="p-3 rounded-2xl bg-[#252525]/90 border border-[#D4AF37]/25 text-left space-y-1">
-              <p className="text-xs font-bold text-[#D4AF37] flex items-center gap-1.5">
+            <div className="p-3 rounded-2xl bg-[#252525]/90 border border-gold/25 text-left space-y-1">
+              <p className="text-xs font-bold text-gold flex items-center gap-1.5">
                 <CheckCircle2 size={14} />
                 <span>Opción directa en Safari / PWA:</span>
               </p>
               <p className="text-[11px] text-[#F5F0E6]/85 leading-relaxed">
                 Mantén presionada la fotografía de arriba durante 1 segundo y selecciona{" "}
-                <strong className="text-[#D4AF37]">«Guardar en Fotos»</strong> (o{" "}
-                <strong className="text-[#D4AF37]">«Añadir a Fotos»</strong>).
+                <strong className="text-gold">«Guardar en Fotos»</strong> (o{" "}
+                <strong className="text-gold">«Añadir a Fotos»</strong>).
               </p>
             </div>
 
@@ -2533,8 +2532,6 @@ function Gallery() {
           </div>
         </div>
       )}
-
-      <BottomNav />
     </div>
   )
 }

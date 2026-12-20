@@ -2,7 +2,6 @@ import { useEffect, useState } from "react"
 import { Pin, Plus, X, Pencil, Trash2, Bell, AlertTriangle, CheckCircle, Info } from "lucide-react"
 import { toast } from "react-hot-toast"
 
-import BottomNav from "../components/BottomNav"
 import { getCurrentUser } from "../services/authService"
 import { canManageNotices } from "../services/permissions"
 import { supabase } from "../lib/supabase"
@@ -238,7 +237,7 @@ function Notices() {
                     onClick={() => setFijado(f => !f)}
                     className={`flex items-center justify-center gap-2 h-12 px-4 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                       fijado
-                        ? "bg-[#D4AF37]/10 border-[#D4AF37] text-[#D4AF37]"
+                        ? "bg-gold/10 border-gold text-gold"
                         : "bg-[var(--bg-muted)] border-[var(--border-color)] text-[var(--text-secondary)]"
                     }`}
                   >
@@ -273,7 +272,7 @@ function Notices() {
             <div
               key={item.id}
               className={`bg-[var(--bg-card)] rounded-[24px] overflow-hidden shadow-md border ${
-                item.fijado ? "border-[var(--gold)]/50" : "border-[var(--border-color)]"
+                item.fijado ? "border-gold/50" : "border-[var(--border-color)]"
               }`}
             >
               <div className="flex">
@@ -284,7 +283,7 @@ function Notices() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         {item.fijado && (
-                          <Pin size={14} className="text-[var(--gold)] shrink-0" />
+                          <Pin size={14} className="text-gold shrink-0" />
                         )}
                         <h2 className="font-extrabold text-[var(--text-primary)] text-base leading-snug break-words">
                           {item.titulo}
@@ -309,7 +308,7 @@ function Notices() {
                     <div className="flex gap-2 mt-4 pt-3 border-t border-[var(--border-color)]">
                       <button
                         onClick={() => handleEdit(item)}
-                        className="flex items-center gap-1.5 text-xs font-bold text-[var(--gold)] bg-[var(--bg-muted)] border border-[var(--border-color)] px-3.5 py-2 rounded-xl hover:border-[var(--gold)]/40 transition-all cursor-pointer"
+                        className="flex items-center gap-1.5 text-xs font-bold text-gold bg-[var(--bg-muted)] border border-[var(--border-color)] px-3.5 py-2 rounded-xl hover:border-gold/40 transition-all cursor-pointer"
                       >
                         <Pencil size={12} />
                         Editar
@@ -329,8 +328,6 @@ function Notices() {
           )
         })}
       </div>
-
-      <BottomNav />
     </div>
   )
 }

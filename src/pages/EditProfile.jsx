@@ -221,7 +221,7 @@ function EditProfile() {
         {/* FOTO DE PERFIL */}
         <div className="flex justify-center mb-6">
           <label className="relative cursor-pointer group">
-            <div className="w-28 h-28 sm:w-32 sm:h-32 relative p-1 rounded-full bg-gradient-to-tr from-[#B8860B] via-[#EEDC82] to-[#D4AF37] shadow-xl transition-transform group-hover:scale-[1.02]">
+            <div className="w-28 h-28 sm:w-32 sm:h-32 relative p-1 rounded-full bg-gradient-to-tr from-[#B8860B] via-[#EEDC82] to-gold shadow-xl transition-transform group-hover:scale-[1.02]">
               <div className="w-full h-full rounded-full overflow-hidden bg-[var(--bg-card)] p-0.5 relative">
                 <img loading="lazy" decoding="async"
                   src={preview || `https://ui-avatars.com/api/?name=${form.nombre_completo || "Usuario"}&background=1A1710&color=D4AF37`}
@@ -235,7 +235,7 @@ function EditProfile() {
                 )}
               </div>
             </div>
-            <div className="absolute bottom-0 right-0 bg-[#B8860B] text-black p-2.5 rounded-full shadow-md border-2 border-[var(--bg-card)] transition-colors group-hover:bg-[#D4AF37]">
+            <div className="absolute bottom-0 right-0 bg-[#B8860B] text-black p-2.5 rounded-full shadow-md border-2 border-[var(--bg-card)] transition-colors group-hover:bg-gold">
               <Camera size={14} />
             </div>
             <input type="file" hidden accept="image/*" disabled={uploading} onChange={uploadPhoto} />
@@ -302,7 +302,7 @@ function EditProfile() {
 
           {/* CONTACTO DE EMERGENCIA */}
           <div className="pt-2 border-t border-[var(--border-color)]">
-            <p className="text-xs font-bold text-[#D4AF37] uppercase tracking-wider mb-3">
+            <p className="text-xs font-bold text-gold uppercase tracking-wider mb-3">
               Información de Emergencia
             </p>
             <div className="space-y-4">
@@ -354,7 +354,7 @@ function PhoneInput({ label, ...props }) {
   return (
     <div>
       <label className="text-[10px] font-bold uppercase text-[var(--text-secondary)] tracking-wider block ml-1 mb-1.5">{label}</label>
-      <div className="flex border border-[var(--border-color)] rounded-xl overflow-hidden focus-within:border-[var(--gold)] transition bg-[var(--bg-input)]">
+      <div className="flex border border-[var(--border-color)] rounded-xl overflow-hidden focus-within:border-gold transition bg-[var(--bg-input)]">
         <div className="bg-[var(--bg-muted)] px-4 flex items-center font-bold text-xs text-[var(--text-secondary)] select-none border-r border-[var(--border-color)]">
           +504
         </div>

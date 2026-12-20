@@ -47,7 +47,7 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
   const handleLogout = async () => {
     if (window.confirm("¿Deseas cerrar tu sesión?")) {
       await supabase.auth.signOut()
-      navigate("/", { replace: true })
+      navigate("/acceso", { replace: true })
     }
   }
 
@@ -67,14 +67,14 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[var(--bg-navbar)] border-b border-[var(--border-color)] transition-colors duration-200 shadow-xs pt-[env(safe-area-inset-top,0px)]">
+    <header className="vyc-topbar sticky top-0 z-50 w-full bg-[var(--bg-navbar)] border-b border-[var(--border-color)] transition-colors duration-200 shadow-xs pt-[env(safe-area-inset-top,0px)]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Hamburger (mobile) or Collapse Toggle (desktop) + Brand/Section */}
         <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
           {/* Mobile hamburger */}
           <button
             onClick={onToggleMobileMenu}
-            className="lg:hidden p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors cursor-pointer"
+            className="vyc-boton-menu lg:hidden p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors cursor-pointer"
             aria-label="Abrir menú"
           >
             <Menu size={22} />
@@ -95,7 +95,7 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
             <img loading="lazy" decoding="async"
               src={logoImg}
               alt="Logo"
-              className="w-8 h-8 rounded-full object-cover lg:hidden border border-[var(--gold)]/30 shrink-0"
+              className="w-8 h-8 rounded-full object-cover lg:hidden border border-gold/30 shrink-0"
             />
             <div className="min-w-0 flex-1">
               <h2 className="title-professional text-base sm:text-lg font-bold text-[var(--text-primary)] leading-tight tracking-tight truncate whitespace-nowrap overflow-hidden text-ellipsis">
@@ -114,10 +114,10 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
           {!isInstalled && (
             <button
               onClick={promptInstall}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-2xl bg-[var(--gold)]/15 text-[var(--gold)] hover:bg-[var(--gold)]/25 border border-[var(--gold)]/35 text-xs font-bold transition-all shadow-xs cursor-pointer group"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-2xl bg-gold/15 text-gold hover:bg-gold/25 border border-gold/35 text-xs font-bold transition-all shadow-xs cursor-pointer group"
               title="Instalar Coro Vive y Canta"
             >
-              <Download size={14} className="text-[var(--gold)] group-hover:scale-110 transition-transform" />
+              <Download size={14} className="text-gold group-hover:scale-110 transition-transform" />
               <span className="hidden sm:inline">Instalar App</span>
               <span className="hidden min-[400px]:inline sm:hidden">Instalar</span>
             </button>
@@ -135,7 +135,7 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
               {theme === "dark" ? (
                 <Sun
                   size={19}
-                  className="text-[#D4AF37] group-hover:rotate-45 transition-transform duration-300"
+                  className="text-gold group-hover:rotate-45 transition-transform duration-300"
                 />
               ) : (
                 <Moon
@@ -154,7 +154,7 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
               className="flex items-center gap-2 p-1 pl-1.5 sm:pr-2.5 rounded-2xl bg-[var(--bg-muted)] hover:bg-[var(--border-color)]/40 border border-[var(--border-color)] transition-all cursor-pointer"
               aria-label="Menú de usuario"
             >
-              <div className="w-8 h-8 rounded-full overflow-hidden bg-[var(--bg-surface)] border border-[var(--gold)]/40 p-0.5">
+              <div className="w-8 h-8 rounded-full overflow-hidden bg-[var(--bg-surface)] border border-gold/40 p-0.5">
                 {user?.foto ? (
                   <img loading="lazy" decoding="async"
                     src={user.foto}
@@ -198,7 +198,7 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
                     <p className="text-[10px] text-[var(--text-secondary)] truncate">
                       {user?.email || ""}
                     </p>
-                    <span className="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--gold)]/15 text-[var(--gold)] mt-1.5 border border-[var(--gold)]/30">
+                    <span className="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold/15 text-gold mt-1.5 border border-gold/30">
                       {user?.role || "integrante"}
                     </span>
                   </div>
@@ -210,7 +210,7 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors text-left cursor-pointer"
                   >
-                    <User size={15} className="text-[var(--gold)]" />
+                    <User size={15} className="text-gold" />
                     Mi Perfil
                   </button>
 
@@ -221,7 +221,7 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-xl text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors text-left cursor-pointer"
                   >
-                    <Shield size={15} className="text-[var(--gold)]" />
+                    <Shield size={15} className="text-gold" />
                     Configuración
                   </button>
 
@@ -231,9 +231,9 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
                         setProfileDropdownOpen(false)
                         promptInstall()
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-xl text-[var(--gold)] hover:bg-[var(--gold)]/10 transition-colors text-left cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-xl text-gold hover:bg-gold/10 transition-colors text-left cursor-pointer"
                     >
-                      <Download size={15} className="text-[var(--gold)]" />
+                      <Download size={15} className="text-gold" />
                       Instalar Aplicación
                     </button>
                   )}

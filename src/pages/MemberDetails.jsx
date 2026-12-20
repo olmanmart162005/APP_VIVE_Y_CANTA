@@ -104,7 +104,7 @@ function MemberDetails() {
     return (
       <div className="min-h-screen bg-[var(--bg-app)] pb-32 flex items-center justify-center">
         <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl flex items-center gap-3 px-6 py-4 shadow-xl">
-          <Loader2 className="animate-spin text-[#D4AF37]" size={22} />
+          <Loader2 className="animate-spin text-gold" size={22} />
           <span className="text-sm font-bold text-[var(--text-primary)]">
             Cargando datos del integrante…
           </span>
@@ -140,7 +140,7 @@ function MemberDetails() {
       {/* CONTENEDOR PRINCIPAL */}
       <div className="px-4 max-w-3xl mx-auto mt-6">
         <div className="bg-[var(--bg-card)] rounded-[32px] border border-[var(--border-color)] shadow-xl p-6 sm:p-8 text-center relative overflow-hidden">
-          <div className="w-28 h-28 sm:w-32 sm:h-32 mx-auto relative p-1 rounded-full bg-gradient-to-tr from-[#B8860B] via-[#EEDC82] to-[#D4AF37] shadow-xl">
+          <div className="w-28 h-28 sm:w-32 sm:h-32 mx-auto relative p-1 rounded-full bg-gradient-to-tr from-[#B8860B] via-[#EEDC82] to-gold shadow-xl">
             <div className="w-full h-full rounded-full overflow-hidden bg-[var(--bg-card)] p-0.5">
               {member?.foto || member?.foto_url ? (
                 <img loading="lazy" decoding="async"
@@ -166,13 +166,13 @@ function MemberDetails() {
           </h2>
 
           {member?.usuario && (
-            <p className="text-xs font-mono font-bold text-[var(--gold)] mt-1">
+            <p className="text-xs font-mono font-bold text-gold mt-1">
               @{member.usuario}
             </p>
           )}
 
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs bg-[#D4AF37]/15 text-[#D4AF37] font-bold uppercase tracking-wider px-3.5 py-1 rounded-full border border-[#D4AF37]/30">
+            <span className="inline-flex items-center gap-1.5 text-xs bg-gold/15 text-gold font-bold uppercase tracking-wider px-3.5 py-1 rounded-full border border-gold/30">
               <Shield size={12} />
               {getRoleName(member?.role)}
             </span>
@@ -215,7 +215,7 @@ function MemberDetails() {
         {currentUser?.role === "admin" && (
           <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-[28px] p-5 sm:p-6 mt-5 shadow-md">
             <div className="flex items-center gap-2 mb-3">
-              <Shield size={16} className="text-[#D4AF37]" />
+              <Shield size={16} className="text-gold" />
               <h3 className="font-bold text-xs uppercase tracking-wider text-[var(--text-secondary)]">
                 Gestión de Rol y Estado de Cuenta (Administrador)
               </h3>
@@ -321,8 +321,8 @@ function MemberDetails() {
 
 function InfoCard({ icon, title, value }) {
   return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 flex items-center gap-3.5 shadow-xs transition-all hover:border-[#D4AF37]/30">
-      <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/10 flex items-center justify-center text-[#D4AF37] shrink-0 border border-[#D4AF37]/20">
+    <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl p-4 flex items-center gap-3.5 shadow-xs transition-all hover:border-gold/30">
+      <div className="w-10 h-10 rounded-xl bg-gold/10 flex items-center justify-center text-gold shrink-0 border border-gold/20">
         {icon}
       </div>
       <div className="min-w-0 flex-1">

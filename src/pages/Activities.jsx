@@ -31,7 +31,6 @@ import {
 import { es } from "date-fns/locale"
 import { toast } from "react-hot-toast"
 
-import BottomNav from "../components/BottomNav"
 import { getCurrentUser } from "../services/authService"
 import { canManageActivities } from "../services/permissions"
 import { supabase } from "../lib/supabase"
@@ -196,9 +195,9 @@ function Activities() {
       case "Misa":
         return {
           bg: "bg-amber-500/10",
-          text: "text-[#D4AF37]",
-          border: "border-[#D4AF37]/20",
-          badge: "bg-[#D4AF37]",
+          text: "text-gold",
+          border: "border-gold/20",
+          badge: "bg-gold",
         }
       case "Concierto":
         return {
@@ -236,7 +235,7 @@ function Activities() {
       case "pendiente":
         return "bg-yellow-500/10 text-yellow-300 border border-yellow-500/20"
       case "confirmada":
-        return "bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30"
+        return "bg-gold/15 text-gold border border-gold/30"
       case "realizada":
         return "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-bold"
       case "cancelada":
@@ -396,7 +395,7 @@ function Activities() {
           onClick={() => setActiveTab("calendar")}
           className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
             activeTab === "calendar"
-              ? "bg-[var(--gold)] text-black shadow-md"
+              ? "bg-gold text-black shadow-md"
               : "text-[var(--text-secondary)]"
           }`}
         >
@@ -406,7 +405,7 @@ function Activities() {
           onClick={() => setActiveTab("agenda")}
           className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
             activeTab === "agenda"
-              ? "bg-[var(--gold)] text-black shadow-md"
+              ? "bg-gold text-black shadow-md"
               : "text-[var(--text-secondary)]"
           }`}
         >
@@ -419,7 +418,7 @@ function Activities() {
         <div className="bg-[var(--bg-card)] rounded-[30px] p-6 mt-5 shadow-2xl border border-[var(--border-color)] max-w-2xl mx-auto transition-all">
           <div className="flex justify-between items-center mb-5 border-b border-[var(--border-color)] pb-3">
             <h2 className="font-extrabold text-[var(--text-primary)] text-lg flex items-center gap-2">
-              <Layers className="text-[var(--gold)]" size={20} />
+              <Layers className="text-gold" size={20} />
               {editingId ? "Modificar Datos de Actividad" : "Planificar Nueva Actividad"}
             </h2>
             <button
@@ -566,7 +565,7 @@ function Activities() {
         >
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-black text-[var(--text-primary)] capitalize flex items-center gap-2 tracking-tight">
-              <CalendarIcon className="text-[var(--gold)]" size={20} />
+              <CalendarIcon className="text-gold" size={20} />
               {format(currentMonth, "MMMM yyyy", { locale: es })}
             </h2>
             <div className="flex gap-1 bg-[var(--bg-muted)] border border-[var(--border-color)] p-1 rounded-xl">
@@ -610,9 +609,9 @@ function Activities() {
                   onClick={() => setSelectedDate(day)}
                   className={`aspect-square rounded-xl md:rounded-2xl p-1 flex flex-col justify-between items-center relative transition border cursor-pointer group ${
                     isSelected
-                      ? "bg-[var(--gold)] text-black border-[var(--gold)] shadow-md scale-102"
+                      ? "bg-gold text-black border-gold shadow-md scale-102"
                       : isTodayDay
-                        ? "bg-[var(--gold)]/10 text-[var(--gold)] border-[var(--gold)]/40 font-bold"
+                        ? "bg-gold/10 text-gold border-gold/40 font-bold"
                         : "bg-[var(--bg-muted)] text-[var(--text-primary)] hover:bg-[var(--border-color)]/50 border-transparent"
                   }`}
                 >
@@ -625,7 +624,7 @@ function Activities() {
                       />
                     ))}
                     {matches.length > 3 && (
-                      <span className={`text-[8px] font-black leading-none ${isSelected ? "text-black" : "text-[var(--gold)]"}`}>+</span>
+                      <span className={`text-[8px] font-black leading-none ${isSelected ? "text-black" : "text-gold"}`}>+</span>
                     )}
                   </div>
                 </button>
@@ -693,7 +692,7 @@ function Activities() {
                   onClick={() => setAgendaFilter(key)}
                   className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
                     agendaFilter === key
-                      ? "bg-[var(--gold)] text-black shadow-md"
+                      ? "bg-gold text-black shadow-md"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -728,7 +727,7 @@ function Activities() {
                     className={`rounded-2xl p-4 border transition-all cursor-pointer relative overflow-hidden group ${
                       vencida
                         ? "bg-amber-500/5 border-amber-500/15 hover:border-amber-500/35"
-                        : "bg-[var(--bg-muted)]/50 border-[var(--border-color)] hover:border-[var(--gold)]/40"
+                        : "bg-[var(--bg-muted)]/50 border-[var(--border-color)] hover:border-gold/40"
                     }`}
                   >
                     <div
@@ -742,7 +741,7 @@ function Activities() {
                         className={`font-bold text-sm tracking-tight line-clamp-1 transition-colors ${
                           vencida
                             ? "text-amber-400 group-hover:text-amber-300"
-                            : "text-[var(--text-primary)] group-hover:text-[var(--gold)]"
+                            : "text-[var(--text-primary)] group-hover:text-gold"
                         }`}
                       >
                         {item.titulo}
@@ -760,7 +759,7 @@ function Activities() {
 
                     <div className="grid grid-cols-1 gap-1 text-xs text-[var(--text-secondary)] font-medium">
                       <div className="flex items-center gap-1.5 text-[var(--text-primary)] font-bold">
-                        <CalendarIcon size={13} className={vencida ? "text-amber-500" : "text-[var(--gold)]"} />
+                        <CalendarIcon size={13} className={vencida ? "text-amber-500" : "text-gold"} />
                         <span>
                           {format(parseISO(item.fecha + "T00:00:00"), "dd 'de' MMMM", { locale: es })}
                         </span>
@@ -818,7 +817,7 @@ function Activities() {
       {/* MODAL DE DETALLES */}
       {selectedActivity && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-[#1A1710] border border-[#D4AF37]/20 rounded-[30px] p-6 w-full max-w-md shadow-2xl relative">
+          <div className="bg-[#1A1710] border border-gold/20 rounded-[30px] p-6 w-full max-w-md shadow-2xl relative">
             <button
               onClick={() => setSelectedActivity(null)}
               className="absolute top-4 right-4 p-2 hover:bg-[#221F18] rounded-full text-[#a89060] transition cursor-pointer"
@@ -840,12 +839,12 @@ function Activities() {
               <h3 className="font-extrabold text-xl text-[#F5E9C0] tracking-tight mt-2.5">
                 {selectedActivity.titulo}
               </h3>
-              <p className="text-xs text-[#D4AF37] font-bold mt-0.5">Categoría: {selectedActivity.tipo}</p>
+              <p className="text-xs text-gold font-bold mt-0.5">Categoría: {selectedActivity.tipo}</p>
             </div>
 
-            <div className="bg-[#221F18] border border-[#D4AF37]/15 rounded-2xl p-4 space-y-3 text-sm text-[#F5E9C0]/70">
+            <div className="bg-[#221F18] border border-gold/15 rounded-2xl p-4 space-y-3 text-sm text-[#F5E9C0]/70">
               <div className="flex items-center gap-2.5">
-                <CalendarIcon size={16} className="text-[#D4AF37]" />
+                <CalendarIcon size={16} className="text-gold" />
                 <span className="font-bold text-[#F5E9C0]">
                   {format(parseISO(selectedActivity.fecha + "T00:00:00"), "dd 'de' MMMM, yyyy", { locale: es })}
                 </span>
@@ -871,14 +870,14 @@ function Activities() {
                 <h5 className="text-[10px] font-bold text-[#a89060] uppercase tracking-wider flex items-center gap-1 mb-1.5">
                   <Info size={12} /> Observaciones Internas
                 </h5>
-                <p className="text-xs text-[#F5E9C0]/80 leading-relaxed bg-[#221F18]/50 p-3 rounded-xl border border-[#D4AF37]/10 font-medium">
+                <p className="text-xs text-[#F5E9C0]/80 leading-relaxed bg-[#221F18]/50 p-3 rounded-xl border border-gold/10 font-medium">
                   {selectedActivity.descripcion}
                 </p>
               </div>
             )}
 
             {canManageActivities(user?.role) && (
-              <div className="flex gap-2 mt-6 pt-4 border-t border-[#D4AF37]/15">
+              <div className="flex gap-2 mt-6 pt-4 border-t border-gold/15">
                 {isVencida(selectedActivity) && (
                   <button
                     onClick={async () => {
@@ -918,8 +917,6 @@ function Activities() {
           </div>
         </div>
       )}
-
-      <BottomNav />
     </div>
   )
 }

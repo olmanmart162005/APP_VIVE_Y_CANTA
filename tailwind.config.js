@@ -8,8 +8,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: "#D4AF37",
-        gold: "#D4AF37",
+        primary: "rgb(var(--gold-rgb, 212 175 55) / <alpha-value>)",
+        gold: "rgb(var(--gold-rgb, 212 175 55) / <alpha-value>)",
         goldSoft: "#BFA15A",
         goldDark: "#9E7F25",
         carbon: "#111111",

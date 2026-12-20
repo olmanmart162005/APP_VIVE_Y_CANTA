@@ -70,7 +70,7 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
       strengthColor = "bg-amber-500"
     } else if (score === 3) {
       strengthLabel = "Segura"
-      strengthColor = "bg-[#D4AF37]"
+      strengthColor = "bg-gold"
     } else if (score >= 4) {
       strengthLabel = "Alta seguridad"
       strengthColor = "bg-emerald-500"
@@ -192,9 +192,9 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut()
-      navigate("/", { replace: true })
+      navigate("/acceso", { replace: true })
     } catch {
-      navigate("/", { replace: true })
+      navigate("/acceso", { replace: true })
     }
   }
 
@@ -220,7 +220,7 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
           }`}
         >
           {isDark ? (
-            <Sun size={15} className="text-[#D4AF37]" />
+            <Sun size={15} className="text-gold" />
           ) : (
             <Moon size={15} className="text-[#BFA15A]" />
           )}
@@ -249,12 +249,12 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
         transition={{ duration: 0.45 }}
         className={`w-full max-w-[460px] rounded-[32px] overflow-hidden shadow-2xl border my-10 ${
           isDark
-            ? "bg-[#252525] border-[#D4AF37]/30 shadow-[0_20px_55px_rgba(0,0,0,0.85)]"
+            ? "bg-[#252525] border-gold/30 shadow-[0_20px_55px_rgba(0,0,0,0.85)]"
             : "bg-[#FFFFFF] border-[#DDD6CA] shadow-[0_20px_40px_rgba(17,17,17,0.1)]"
         }`}
       >
         {/* Encabezado Dorado Institucional */}
-        <div className="relative pt-7 pb-6 px-6 text-center bg-gradient-to-b from-[#E2BE53] via-[#D4AF37] to-[#C49E2E] text-[#111111]">
+        <div className="relative pt-7 pb-6 px-6 text-center bg-gradient-to-b from-[#E2BE53] via-gold to-[#C49E2E] text-[#111111]">
           <div className="relative w-20 h-20 mx-auto mb-3">
             <div
               className={`w-20 h-20 rounded-full flex items-center justify-center p-2 shadow-xl border-2 ${
@@ -267,7 +267,7 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
                 className="w-full h-full object-contain"
               />
             </div>
-            <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#111111] text-[#D4AF37] border border-[#D4AF37] flex items-center justify-center shadow-md">
+            <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#111111] text-gold border border-gold flex items-center justify-center shadow-md">
               <ShieldCheck size={15} />
             </div>
           </div>
@@ -307,17 +307,17 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
 
             {/* 1. Contraseña Actual */}
             <div>
-              <label className="block text-[11px] font-bold tracking-wider uppercase mb-1.5 text-[#D4AF37]">
+              <label className="block text-[11px] font-bold tracking-wider uppercase mb-1.5 text-gold">
                 Contraseña Actual <span className="text-red-400">*</span>
               </label>
               <div
                 className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border transition-all ${
                   isDark
-                    ? "bg-[#1A1A1A] border-[#383838] focus-within:border-[#D4AF37]"
-                    : "bg-[#FAF8F5] border-[#DDD6CA] focus-within:border-[#D4AF37]"
+                    ? "bg-[#1A1A1A] border-[#383838] focus-within:border-gold"
+                    : "bg-[#FAF8F5] border-[#DDD6CA] focus-within:border-gold"
                 }`}
               >
-                <Lock size={17} className="text-[#D4AF37] shrink-0" />
+                <Lock size={17} className="text-gold shrink-0" />
                 <input
                   type={showCurrent ? "text" : "password"}
                   value={currentPassword}
@@ -337,7 +337,7 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
                   type="button"
                   onClick={() => setShowCurrent((p) => !p)}
                   tabIndex={-1}
-                  className="p-1 text-[#A69F93] hover:text-[#D4AF37] cursor-pointer"
+                  className="p-1 text-[#A69F93] hover:text-gold cursor-pointer"
                 >
                   {showCurrent ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -346,17 +346,17 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
 
             {/* 2. Nueva Contraseña Personal */}
             <div>
-              <label className="block text-[11px] font-bold tracking-wider uppercase mb-1.5 text-[#D4AF37]">
+              <label className="block text-[11px] font-bold tracking-wider uppercase mb-1.5 text-gold">
                 Nueva Contraseña Personal <span className="text-red-400">*</span>
               </label>
               <div
                 className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border transition-all ${
                   isDark
-                    ? "bg-[#1A1A1A] border-[#383838] focus-within:border-[#D4AF37]"
-                    : "bg-[#FAF8F5] border-[#DDD6CA] focus-within:border-[#D4AF37]"
+                    ? "bg-[#1A1A1A] border-[#383838] focus-within:border-gold"
+                    : "bg-[#FAF8F5] border-[#DDD6CA] focus-within:border-gold"
                 }`}
               >
-                <Lock size={17} className="text-[#D4AF37] shrink-0" />
+                <Lock size={17} className="text-gold shrink-0" />
                 <input
                   type={showNew ? "text" : "password"}
                   value={newPassword}
@@ -376,7 +376,7 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
                   type="button"
                   onClick={() => setShowNew((p) => !p)}
                   tabIndex={-1}
-                  className="p-1 text-[#A69F93] hover:text-[#D4AF37] cursor-pointer"
+                  className="p-1 text-[#A69F93] hover:text-gold cursor-pointer"
                 >
                   {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -389,7 +389,7 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
                     <span className={isDark ? "text-[#A69F93]" : "text-[#6E675F]"}>
                       Nivel de seguridad:
                     </span>
-                    <span className="text-[#D4AF37] uppercase tracking-wider">
+                    <span className="text-gold uppercase tracking-wider">
                       {checks.strengthLabel}
                     </span>
                   </div>
@@ -413,17 +413,17 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
 
             {/* 3. Confirmar Nueva Contraseña */}
             <div>
-              <label className="block text-[11px] font-bold tracking-wider uppercase mb-1.5 text-[#D4AF37]">
+              <label className="block text-[11px] font-bold tracking-wider uppercase mb-1.5 text-gold">
                 Confirmar Nueva Contraseña <span className="text-red-400">*</span>
               </label>
               <div
                 className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border transition-all ${
                   isDark
-                    ? "bg-[#1A1A1A] border-[#383838] focus-within:border-[#D4AF37]"
-                    : "bg-[#FAF8F5] border-[#DDD6CA] focus-within:border-[#D4AF37]"
+                    ? "bg-[#1A1A1A] border-[#383838] focus-within:border-gold"
+                    : "bg-[#FAF8F5] border-[#DDD6CA] focus-within:border-gold"
                 }`}
               >
-                <Lock size={17} className="text-[#D4AF37] shrink-0" />
+                <Lock size={17} className="text-gold shrink-0" />
                 <input
                   type={showConfirm ? "text" : "password"}
                   value={confirmPassword}
@@ -443,7 +443,7 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
                   type="button"
                   onClick={() => setShowConfirm((p) => !p)}
                   tabIndex={-1}
-                  className="p-1 text-[#A69F93] hover:text-[#D4AF37] cursor-pointer"
+                  className="p-1 text-[#A69F93] hover:text-gold cursor-pointer"
                 >
                   {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -458,7 +458,7 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
                   : "bg-[#FAF8F5] border-[#E5DEC9]"
               }`}
             >
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37] mb-1">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-gold mb-1">
                 Requisitos de seguridad obligatorios:
               </p>
               <RequirementItem ok={checks.minLength} label="Mínimo 8 caracteres" isDark={isDark} />
@@ -481,7 +481,7 @@ function ForcePasswordChange({ user, onPasswordUpdated }) {
             <button
               type="submit"
               disabled={submitting || !checks.mandatoryPassed || !checks.matchesConfirm || !currentPassword}
-              className="w-full py-3.5 px-6 rounded-2xl font-bold text-xs sm:text-sm tracking-[0.12em] uppercase transition-all duration-200 flex items-center justify-center gap-2.5 bg-gradient-to-r from-[#D4AF37] via-[#E0BD48] to-[#BFA15A] text-[#111111] shadow-[0_6px_20px_rgba(212,175,55,0.35)] hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full py-3.5 px-6 rounded-2xl font-bold text-xs sm:text-sm tracking-[0.12em] uppercase transition-all duration-200 flex items-center justify-center gap-2.5 bg-gradient-to-r from-gold via-[#E0BD48] to-[#BFA15A] text-[#111111] shadow-[0_6px_20px_rgba(212,175,55,0.35)] hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {submitting ? (
                 <>

@@ -13,6 +13,7 @@ import OfflineBanner from "./components/pwa/OfflineBanner"
 
 const EditProfile = lazy(() => import("./pages/EditProfile"))
 const Login = lazy(() => import("./pages/Login"))
+const Landing = lazy(() => import("./pages/Landing"))
 const ForcePasswordChange = lazy(() => import("./pages/ForcePasswordChange"))
 const Dashboard = lazy(() => import("./pages/Dashboard"))
 const MemberDetails = lazy(() => import("./pages/MemberDetails"))
@@ -30,7 +31,7 @@ import { supabase } from "./lib/supabase"
 function PageLoader() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center">
-      <Loader2 className="animate-spin text-[#D4AF37]" size={26} />
+      <Loader2 className="animate-spin text-gold" size={26} />
     </div>
   )
 }
@@ -162,6 +163,8 @@ function AppContent() {
   const mustChangePassword = Boolean(user && user.debe_cambiar_password !== false)
   const isPublicOrStandalonePage =
     location.pathname === "/" ||
+    location.pathname === "/acceso" ||
+    location.pathname === "/login" ||
     location.pathname === "/actualizar-password" ||
     mustChangePassword
 
@@ -171,7 +174,7 @@ function AppContent() {
       return (
         <div className="min-h-screen bg-[var(--bg-app)] flex items-center justify-center p-4">
           <div className="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl px-6 py-4 flex items-center gap-3 shadow-xl">
-            <Loader2 className="animate-spin text-[#D4AF37]" size={22} />
+            <Loader2 className="animate-spin text-gold" size={22} />
             <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
               Verificando credenciales y seguridad de sesión…
             </span>
@@ -181,7 +184,7 @@ function AppContent() {
     }
 
     if (!user) {
-      return <Navigate to="/" replace />
+      return <Navigate to="/acceso" replace />
     }
 
     if (mustChangePassword) {
@@ -216,9 +219,13 @@ function AppContent() {
       >
         <Suspense fallback={<PageLoader />}>
         <Routes location={location} key={location.pathname}>
-          {/* Ruta de Inicio de Sesión */}
+          {/* Página pública del coro */}
+          <Route path="/" element={<Landing user={user} />} />
+
+          {/* Ruta de Inicio de Sesión (Administración) */}
+          <Route path="/login" element={<Navigate to="/acceso" replace />} />
           <Route
-            path="/"
+            path="/acceso"
             element={
               user && user.profileLoaded ? (
                 mustChangePassword ? (
@@ -238,10 +245,10 @@ function AppContent() {
             element={
               authChecking ? (
                 <div className="min-h-screen bg-[#111111] flex items-center justify-center">
-                  <Loader2 className="animate-spin text-[#D4AF37]" size={28} />
+                  <Loader2 className="animate-spin text-gold" size={28} />
                 </div>
               ) : !user ? (
-                <Navigate to="/" replace />
+                <Navigate to="/acceso" replace />
               ) : !mustChangePassword ? (
                 <Navigate to="/dashboard" replace />
               ) : (
