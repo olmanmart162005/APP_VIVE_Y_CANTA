@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { VERSION_APP } from "../lib/version"
 import { NavLink, useLocation, useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import Avatar from "react-avatar"
@@ -202,7 +203,7 @@ function BottomNav() {
                 <LogOut size={18} aria-hidden="true" /> Cerrar sesión
               </button>
             </div>
-            <p className="vyc-hoja-version">Coro Vive y Canta · Parroquia Esquipulas</p>
+            <p className="vyc-hoja-version">Coro Vive y Canta · Versión {VERSION_APP}</p>
           </div>
         </section>
       </div>

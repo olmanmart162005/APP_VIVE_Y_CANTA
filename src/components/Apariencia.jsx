@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { VERSION_APP } from "../lib/version"
 import { CalendarDays, Check, Home, Monitor, Moon, Music4, RotateCcw, Sun, Users } from "lucide-react"
 import { toast } from "react-hot-toast"
 import { useTheme } from "../context/ThemeContext"
@@ -141,6 +142,7 @@ export default function Apariencia() {
           <IsotipoVyC />
           <p>Los carnets digitales y los PDF siempre salen con el dorado oficial del coro, sin importar el color que elijas.</p>
         </div>
+        <p className="text-center text-xs text-[var(--text-muted)] tabular-nums">Coro Vive y Canta · Versión {VERSION_APP}</p>
       </div>
     </div>
   )

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Loader2 } from "lucide-react"
 
 import SplashScreen from "./components/SplashScreen"
+import AvisoActualizacion from "./components/AvisoActualizacion"
 import MainLayout from "./components/MainLayout"
 import { ThemeProvider, useTheme } from "./context/ThemeContext"
 import { PwaProvider } from "./context/PwaContext"
@@ -307,6 +308,7 @@ function AppContent() {
         )}
       </AnimatePresence>
       <OfflineBanner />
+      {!showSplash && <AvisoActualizacion />}
       <InstallModal />
       <Toaster
         position="top-center"
