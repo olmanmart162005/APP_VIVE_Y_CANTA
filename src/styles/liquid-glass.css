@@ -364,3 +364,6 @@ html.dark .vyc-actualizacion { color: #f7f2e8; background: rgba(24, 19, 11, 0.84
 .vyc-actualizacion-cerrar:hover { opacity: 1; background: rgba(127, 127, 127, 0.14); }
 @media (max-width: 420px) { .vyc-actualizacion { gap: 10px; } .vyc-actualizacion-texto strong { font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .vyc-actualizacion-boton { padding: 0 11px; } .vyc-actualizacion-logo { width: 34px; height: 34px; } }
 @media (prefers-reduced-motion: reduce) { .vyc-actualizacion { animation: none; } }
+
+/* El carnet conserva su letra original (Palatino), también en la imagen y el PDF. */
+.carnet-vyc, .carnet-vyc p, .carnet-vyc span, .carnet-vyc strong, .carnet-vyc div { font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif !important; }
