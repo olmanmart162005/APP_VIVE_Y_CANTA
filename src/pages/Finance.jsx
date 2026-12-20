@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useCallback } from "react"
 import {
   TrendingUp, TrendingDown, FileText,
   PlusCircle, RefreshCw, Layers,
-  X, Edit3, Trash2,
+  X, Edit3, ChevronLeft, ChevronRight,
   Search, AlertCircle, Loader2,
 } from "lucide-react"
 import {
@@ -234,18 +234,9 @@ function Finance() {
     loadRecords()
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("¿Eliminar este movimiento permanentemente?")) return
-    try {
-      const { error } = await supabase.from("financial_records").delete().eq("id", id)
-      if (error) throw error
-      toast.success("Movimiento eliminado correctamente")
-      loadRecords()
-    } catch (err) {
-      console.error(err)
-      toast.error("Error al intentar eliminar el registro")
-    }
-  }
+  // Los movimientos de caja no se eliminan: el historial queda como bitácora.
+  const POR_PAGINA = 10
+  const [pagina, setPagina] = useState(1)
 
   /* ── Stats por caja ── */
   const statsFor = useCallback((caja) => {
@@ -284,6 +275,15 @@ function Finance() {
       return true
     })
   }, [records, filterCaja, filterTipo, filterTiempo, search])
+
+  const totalPaginas = Math.max(1, Math.ceil(filteredRecords.length / POR_PAGINA))
+  const paginaActual = Math.min(pagina, totalPaginas)
+  const registrosPagina = filteredRecords.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA)
+
+  // Al cambiar un filtro o la búsqueda se vuelve a la primera página.
+  useEffect(() => {
+    setPagina(1)
+  }, [filterCaja, filterTipo, filterTiempo, search])
 
   /* ── Datos del gráfico de líneas ── */
   const chartData = useMemo(() => {
@@ -582,7 +582,7 @@ function Finance() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredRecords.map((r, i) => (
+                    {registrosPagina.map((r, i) => (
                       <tr key={r.id}
                         className={`border-b border-[var(--border-color)] transition hover:bg-[var(--border-color)]/30 ${
                           i % 2 === 0 ? "bg-transparent" : "bg-[var(--bg-muted)]/40"
@@ -626,10 +626,6 @@ function Finance() {
                                 className="p-2 rounded-lg bg-[var(--bg-muted)] text-gold border border-[var(--border-color)] hover:border-gold/50 transition-all cursor-pointer">
                                 <Edit3 size={12} />
                               </button>
-                              <button onClick={() => handleDelete(r.id)}
-                                className="p-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all cursor-pointer">
-                                <Trash2 size={12} />
-                              </button>
                             </div>
                           )}
                         </td>
@@ -641,7 +637,7 @@ function Finance() {
 
               {/* Mobile cards */}
               <div className="md:hidden divide-y divide-[var(--border-color)]">
-                {filteredRecords.map(r => (
+                {registrosPagina.map(r => (
                   <div key={r.id} className="p-4 flex items-center gap-3 bg-transparent">
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
                       r.tipo === "ingreso"
@@ -677,15 +673,48 @@ function Finance() {
                             className="p-1.5 rounded-lg bg-[var(--bg-muted)] text-gold border border-[var(--border-color)] hover:border-gold/50 transition-all cursor-pointer">
                             <Edit3 size={11} />
                           </button>
-                          <button onClick={() => handleDelete(r.id)}
-                            className="p-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all cursor-pointer">
-                            <Trash2 size={11} />
-                          </button>
                         </div>
                       )}
                     </div>
                   </div>
                 ))}
+              </div>
+
+              {/* Paginación de 10 en 10 */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-4 border-t border-[var(--border-color)]">
+                <p className="text-xs text-[var(--text-secondary)] tabular-nums">
+                  Mostrando <strong className="text-[var(--text-primary)]">{(paginaActual - 1) * POR_PAGINA + 1}–{Math.min(paginaActual * POR_PAGINA, filteredRecords.length)}</strong> de{" "}
+                  <strong className="text-[var(--text-primary)]">{filteredRecords.length}</strong> movimientos
+                </p>
+                {totalPaginas > 1 && (
+                  <nav className="flex items-center gap-1.5" aria-label="Páginas del historial">
+                    <button type="button" onClick={() => setPagina(paginaActual - 1)} disabled={paginaActual === 1}
+                      aria-label="Página anterior"
+                      className="h-10 w-10 grid place-items-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)] text-[var(--text-primary)] disabled:opacity-40 hover:border-gold/50 transition cursor-pointer disabled:cursor-default">
+                      <ChevronLeft size={16} />
+                    </button>
+                    {Array.from({ length: totalPaginas }, (_, n) => n + 1)
+                      .filter((n) => n === 1 || n === totalPaginas || Math.abs(n - paginaActual) <= 1)
+                      .map((n, idx, arr) => (
+                        <span key={n} className="flex items-center gap-1.5">
+                          {idx > 0 && n - arr[idx - 1] > 1 && <span className="px-1 text-xs text-[var(--text-muted)]">…</span>}
+                          <button type="button" onClick={() => setPagina(n)} aria-current={n === paginaActual ? "page" : undefined}
+                            className={`h-10 min-w-10 px-3 rounded-xl text-xs font-bold tabular-nums border transition cursor-pointer ${
+                              n === paginaActual
+                                ? "bg-gold text-black border-gold"
+                                : "bg-[var(--bg-muted)] text-[var(--text-primary)] border-[var(--border-color)] hover:border-gold/50"
+                            }`}>
+                            {n}
+                          </button>
+                        </span>
+                      ))}
+                    <button type="button" onClick={() => setPagina(paginaActual + 1)} disabled={paginaActual === totalPaginas}
+                      aria-label="Página siguiente"
+                      className="h-10 w-10 grid place-items-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)] text-[var(--text-primary)] disabled:opacity-40 hover:border-gold/50 transition cursor-pointer disabled:cursor-default">
+                      <ChevronRight size={16} />
+                    </button>
+                  </nav>
+                )}
               </div>
             </>
           )}
