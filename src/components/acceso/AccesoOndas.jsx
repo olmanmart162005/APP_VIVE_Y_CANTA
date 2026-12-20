@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { ArrowLeft, Moon, Sun } from "lucide-react"
 import { Link } from "react-router-dom"
 import { IsotipoVyC, MarcaVyC } from "./MarcaVyC"
+import logoCoro from "../../assets/logo.png"
 import { useTheme } from "../../context/ThemeContext"
 import "./acceso.css"
 
@@ -76,6 +77,10 @@ export function AccesoOndas({ vista = "login", titulos, onVolver, children, etiq
           ))}
         </svg>
         <div className="dml-brillo" />
+      </div>
+
+      <div className="dml-logo-fondo" aria-hidden="true">
+        <img src={logoCoro} alt="" decoding="async" draggable={false} />
       </div>
 
       <div className="dml-marca">

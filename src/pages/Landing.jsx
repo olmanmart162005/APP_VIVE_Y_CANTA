@@ -1,24 +1,6 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, Navigate } from "react-router-dom"
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarHeart,
-  Church,
-  Gem,
-  LayoutDashboard,
-  MapPin,
-  Menu,
-  MessageCircle,
-  Mic2,
-  Moon,
-  Music4,
-  PartyPopper,
-  Phone,
-  Sparkles,
-  Sun,
-  X,
-} from "lucide-react"
+import { ArrowRight, ArrowUpRight, LayoutDashboard, MapPin, Menu, Moon, Navigation, Phone, Play, Sun, X } from "lucide-react"
 import { SiFacebook, SiTiktok, SiWhatsapp } from "react-icons/si"
 import logo from "../assets/logo.png"
 import { useTheme } from "../context/ThemeContext"
@@ -29,76 +11,195 @@ const TEL_LINK = "tel:+50498546476"
 const WHATSAPP = "50498546476"
 const TIKTOK = "https://www.tiktok.com/@vive_y_canta"
 const FACEBOOK = "https://www.facebook.com/share/1Kbz4nqRho/"
-const LUGAR = "Parroquia Nuestro Señor de Esquipulas, El Triunfo, Choluteca"
-const MAPA = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(LUGAR + ", Honduras")}`
+const PLUS_CODE = "42C4+MR4, El Triunfo, Choluteca"
+const MAPA_EMBED = `https://maps.google.com/maps?q=${encodeURIComponent(PLUS_CODE + ", Honduras")}&z=16&hl=es&output=embed`
+const MAPA_ABRIR = "https://maps.google.com/?cid=1411453581992597446"
+const MAPA_RUTA = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(PLUS_CODE + ", Honduras")}`
 
 const wa = (texto) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`
 const WA_GENERAL = wa("¡Hola, Coro Vive y Canta! Me gustaría cotizar su participación en una celebración.")
 
 const SERVICIOS = [
-  {
-    icono: Mic2,
-    titulo: "Conciertos",
-    texto: "Repertorio de alabanza y adoración para conciertos parroquiales, festivales y encuentros juveniles.",
-    pedido: "un concierto",
-  },
-  {
-    icono: Church,
-    titulo: "Misas de acción de gracias",
-    texto: "Cantos litúrgicos para cada momento de la misa, preparados según la ocasión y el tiempo litúrgico.",
-    pedido: "una misa de acción de gracias",
-  },
-  {
-    icono: Gem,
-    titulo: "Bodas",
-    texto: "Entrada, Ave María y salida: la música de su matrimonio, ensayada con los novios con anticipación.",
-    pedido: "una boda",
-  },
-  {
-    icono: PartyPopper,
-    titulo: "Quinceaños y cumpleaños",
-    texto: "Misa y celebración para una fecha especial, con cantos elegidos junto a la familia.",
-    pedido: "unos quinceaños o un cumpleaños",
-  },
-  {
-    icono: CalendarHeart,
-    titulo: "Fiestas patronales",
-    texto: "Novenas, procesiones y celebraciones de la parroquia y de las comunidades vecinas.",
-    pedido: "una fiesta patronal o celebración parroquial",
-  },
-  {
-    icono: Sparkles,
-    titulo: "Lo que necesités",
-    texto: "Bautizos, aniversarios, primeras comuniones o una despedida. Contanos tu idea y la preparamos.",
-    pedido: "otra celebración",
-  },
+  { titulo: "Conciertos", texto: "Alabanza y adoración en vivo para festivales, encuentros juveniles y noches de oración.", pedido: "un concierto" },
+  { titulo: "Misas de acción de gracias", texto: "Cantos para cada momento de la misa, elegidos según la ocasión y el tiempo litúrgico.", pedido: "una misa de acción de gracias" },
+  { titulo: "Bodas", texto: "Entrada, Ave María y salida: la música de su matrimonio, ensayada con los novios.", pedido: "una boda" },
+  { titulo: "Quinceaños y cumpleaños", texto: "Misa y celebración para esa fecha especial, con cantos escogidos junto a la familia.", pedido: "unos quinceaños o un cumpleaños" },
+  { titulo: "Fiestas patronales", texto: "Novenas, procesiones y celebraciones de la parroquia y las comunidades vecinas.", pedido: "una fiesta patronal" },
+  { titulo: "Lo que necesités", texto: "Bautizos, aniversarios, primeras comuniones o despedidas. Contanos tu idea.", pedido: "otra celebración" },
 ]
+
+const MOMENTOS = ["Canto de entrada", "Gloria", "Salmo responsorial", "Aleluya", "Ofertorio", "Santo", "Comunión", "Canto de salida"]
 
 const PASOS = [
-  { n: "01", titulo: "Escribinos", texto: "Contanos la fecha, el lugar y el tipo de celebración por WhatsApp o llamada." },
-  { n: "02", titulo: "Elegimos el repertorio", texto: "Te proponemos los cantos y los ajustamos a lo que querés vivir ese día." },
-  { n: "03", titulo: "Cantamos contigo", texto: "Llegamos a tiempo, preparados y con el corazón puesto en tu celebración." },
+  { titulo: "Escribinos", texto: "Contanos fecha, lugar y tipo de celebración por WhatsApp o llamada." },
+  { titulo: "Armamos el repertorio", texto: "Te proponemos los cantos y los ajustamos a lo que querés vivir ese día." },
+  { titulo: "Cantamos contigo", texto: "Llegamos a tiempo, ensayados y con el corazón puesto en tu celebración." },
 ]
 
-/** Bandas diagonales doradas (misma familia que el acceso). */
-const banda = (o) =>
-  `M-900 ${670 + o} L-40 ${210 + o} C 90 ${150 + o} 230 ${110 + o} 440 ${10 + o} L1400 ${-510 + o} L1400 1700 L-900 1700 Z`
+const CINTA = ["Conciertos", "Misas", "Bodas", "Quinceaños", "Fiestas patronales", "Primeras comuniones", "Bautizos", "Aniversarios"]
+
+const FRASE = "Cantamos para que tu celebración se viva desde el corazón, y que cada persona en la iglesia la sienta suya."
+
+const reducido = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+
+/** Partículas doradas suaves en el escenario del inicio (se pausan fuera de pantalla). */
+function Polvo() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const c = ref.current
+    if (!c || reducido()) return
+    const ctx = c.getContext("2d")
+    let w = 0
+    let h = 0
+    let raf = 0
+    let activo = true
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const n = window.innerWidth < 700 ? 38 : 70
+    const p = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, v: 0.00012 + Math.random() * 0.00035, f: Math.random() * 6.28 }))
+    const medir = () => {
+      w = c.clientWidth
+      h = c.clientHeight
+      c.width = w * dpr
+      c.height = h * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+    const dibujar = (t) => {
+      ctx.clearRect(0, 0, w, h)
+      for (const q of p) {
+        q.y -= q.v * 16
+        if (q.y < -0.02) {
+          q.y = 1.02
+          q.x = Math.random()
+        }
+        const x = (q.x + Math.sin(t / 2400 + q.f) * 0.012) * w
+        const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t / 900 + q.f))
+        ctx.beginPath()
+        ctx.fillStyle = `rgba(243, 214, 130, ${a})`
+        ctx.arc(x, q.y * h, q.r, 0, 6.283)
+        ctx.fill()
+      }
+      if (activo) raf = requestAnimationFrame(dibujar)
+    }
+    medir()
+    const io = new IntersectionObserver(([e]) => {
+      activo = e.isIntersecting
+      cancelAnimationFrame(raf)
+      if (activo) raf = requestAnimationFrame(dibujar)
+    })
+    io.observe(c)
+    window.addEventListener("resize", medir)
+    return () => {
+      activo = false
+      cancelAnimationFrame(raf)
+      io.disconnect()
+      window.removeEventListener("resize", medir)
+    }
+  }, [])
+  return <canvas ref={ref} className="vl-polvo" aria-hidden="true" />
+}
+
+/** Frase grande que se ilumina palabra por palabra mientras se recorre su sección. */
+function FraseLuz() {
+  const ref = useRef(null)
+  const [avance, setAvance] = useState(() => (reducido() ? 1 : 0))
+  useEffect(() => {
+    if (reducido()) return
+    let raf = 0
+    const calcular = () => {
+      raf = 0
+      const el = ref.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      const total = r.height - window.innerHeight
+      const v = total > 0 ? -r.top / total : 1
+      setAvance(Math.max(0, Math.min(1, v * 1.15)))
+    }
+    const alMover = () => {
+      if (!raf) raf = requestAnimationFrame(calcular)
+    }
+    calcular()
+    window.addEventListener("scroll", alMover, { passive: true })
+    window.addEventListener("resize", alMover)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", alMover)
+      window.removeEventListener("resize", alMover)
+    }
+  }, [])
+  const palabras = FRASE.split(" ")
+  return (
+    <section ref={ref} className="vl-frase" aria-label="Nuestra misión">
+      <div className="vl-frase-fija">
+        <div className="vl-wrap">
+          <p className="vl-eyebrow vl-eyebrow-claro">Nuestra misión</p>
+          <p className="vl-frase-texto">
+            {palabras.map((p, i) => (
+              <span key={i} className={i / palabras.length < avance ? "on" : ""}>
+                {p}{" "}
+              </span>
+            ))}
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Programa de misa que va marcando el canto que suena. */
+function Programa() {
+  const [i, setI] = useState(0)
+  const [pausa, setPausa] = useState(false)
+  useEffect(() => {
+    if (reducido() || pausa) return
+    const t = setInterval(() => setI((v) => (v + 1) % MOMENTOS.length), 2800)
+    return () => clearInterval(t)
+  }, [pausa])
+  return (
+    <div className="vl-programa" onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)}>
+      <div className="vl-programa-cabecera">
+        <img src={logo} alt="" width="46" height="46" />
+        <div>
+          <strong>Programa de la misa</strong>
+          <small>Repertorio preparado por el coro</small>
+        </div>
+        <button type="button" className="vl-programa-pausa" onClick={() => setPausa((v) => !v)} aria-label={pausa ? "Reanudar" : "Pausar"}>
+          {pausa ? <Play size={15} /> : <span className="vl-ico-pausa" />}
+        </button>
+      </div>
+      <ol>
+        {MOMENTOS.map((m, k) => (
+          <li key={m} className={k === i ? "sonando" : k < i ? "hecho" : ""}>
+            <span className="vl-programa-n">{String(k + 1).padStart(2, "0")}</span>
+            <span className="vl-programa-t">{m}</span>
+            <span className="vl-ecualizador" aria-hidden="true"><i /><i /><i /><i /></span>
+          </li>
+        ))}
+      </ol>
+      <div className="vl-programa-barra"><span key={i} style={{ "--n": MOMENTOS.length, "--i": i }} /></div>
+    </div>
+  )
+}
 
 export default function Landing({ user }) {
   const { theme, toggleTheme } = useTheme()
   const [menu, setMenu] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [listo, setListo] = useState(false)
   const conSesion = Boolean(user?.profileLoaded)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
+    const t = requestAnimationFrame(() => setListo(true))
+    return () => {
+      cancelAnimationFrame(t)
+      window.removeEventListener("scroll", onScroll)
+    }
   }, [])
 
   useEffect(() => {
-    document.title = "Coro Vive y Canta · Música para misas, bodas y conciertos · El Triunfo, Choluteca"
+    document.title = "Coro Vive y Canta · Música en vivo para misas, bodas y conciertos · El Triunfo, Choluteca"
     document.body.style.overflow = menu ? "hidden" : ""
     return () => {
       document.body.style.overflow = ""
@@ -114,18 +215,18 @@ export default function Landing({ user }) {
     ["#servicios", "Servicios"],
     ["#como-contratar", "Cómo contratar"],
     ["#redes", "Redes"],
-    ["#contacto", "Contacto"],
+    ["#ubicacion", "Ubicación"],
   ]
 
   return (
-    <div className="vl">
+    <div className={`vl ${listo ? "vl-listo" : ""}`}>
       <a href="#contenido" className="vl-saltar">Saltar al contenido</a>
 
       {/* ─── Navegación ─── */}
       <header className={`vl-nav ${scrolled ? "vl-nav-solida" : ""}`}>
         <div className="vl-wrap vl-nav-fila">
           <a href="#inicio" className="vl-marca" aria-label="Coro Vive y Canta, inicio">
-            <img src={logo} alt="" width="44" height="42" />
+            <img src={logo} alt="" width="46" height="46" />
             <span>
               <strong>Vive y Canta</strong>
               <small>Coro de alabanza</small>
@@ -156,15 +257,15 @@ export default function Landing({ user }) {
       {/* Menú móvil de pantalla completa */}
       <div className={`vl-menu ${menu ? "abierto" : ""}`} role="dialog" aria-modal="true" aria-label="Menú" aria-hidden={!menu}>
         <div className="vl-menu-cabecera">
-          <img src={logo} alt="" width="44" height="42" />
+          <img src={logo} alt="" width="52" height="52" />
           <button type="button" className="vl-icono-btn" onClick={() => setMenu(false)} aria-label="Cerrar menú" tabIndex={menu ? 0 : -1}>
             <X size={22} />
           </button>
         </div>
         <nav className="vl-menu-links">
-          {enlaces.map(([href, t]) => (
-            <a key={href} href={href} onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1}>
-              {t} <ArrowRight size={20} aria-hidden="true" />
+          {enlaces.map(([href, t], k) => (
+            <a key={href} href={href} onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1} style={{ "--k": k }}>
+              {t} <ArrowRight size={22} aria-hidden="true" />
             </a>
           ))}
         </nav>
@@ -179,169 +280,215 @@ export default function Landing({ user }) {
       </div>
 
       <main id="contenido">
-        {/* ─── Hero ─── */}
+        {/* ─── Inicio: escenario ─── */}
         <section id="inicio" className="vl-hero">
-          <div className="vl-hero-fondo" aria-hidden="true">
-            <svg viewBox="0 0 400 860" preserveAspectRatio="none">
-              <rect x="-900" y="-40" width="1400" height="1800" className="vl-b0" />
-              {[0, 118, 236, 350, 458, 474].map((o, i) => (
-                <path key={o} d={banda(o)} className={`vl-b${i + 1}`} />
-              ))}
+          <div className="vl-escenario" aria-hidden="true">
+            <div className="vl-foco vl-foco-a" />
+            <div className="vl-foco vl-foco-b" />
+            <div className="vl-foco vl-foco-c" />
+            <Polvo />
+            <svg className="vl-onda" viewBox="0 0 2400 200" preserveAspectRatio="none">
+              <path className="vl-onda-1" d="M0 100 Q150 30 300 100 T600 100 T900 100 T1200 100 T1500 100 T1800 100 T2100 100 T2400 100" />
+              <path className="vl-onda-2" d="M0 110 Q150 160 300 110 T600 110 T900 110 T1200 110 T1500 110 T1800 110 T2100 110 T2400 110" />
+              <path className="vl-onda-3" d="M0 95 Q100 60 200 95 T400 95 T600 95 T800 95 T1000 95 T1200 95 T1400 95 T1600 95 T1800 95 T2000 95 T2200 95 T2400 95" />
             </svg>
-            <div className="vl-hero-luz" />
           </div>
 
           <div className="vl-wrap vl-hero-grid">
             <div className="vl-hero-texto">
               <p className="vl-eyebrow vl-entra" style={{ "--d": "0.05s" }}>
-                <Music4 size={15} aria-hidden="true" /> Parroquia Nuestro Señor de Esquipulas
+                <span className="vl-punto" aria-hidden="true" /> Parroquia Nuestro Señor de Esquipulas · El Triunfo
               </p>
               <h1 className="vl-entra" style={{ "--d": "0.12s" }}>
-                Coro de alabanza para tu <em>misa, boda</em> o concierto
+                <span className="vl-h1-kicker">Coro de alabanza para misas, bodas y conciertos</span>
+                <span className="vl-h1-marca">Vive <em>y</em> Canta</span>
               </h1>
-              <p className="vl-lead vl-entra" style={{ "--d": "0.2s" }}>
-                Somos el Coro Vive y Canta, de El Triunfo, Choluteca. Llevamos música en vivo a celebraciones religiosas
-                y familiares en toda la zona sur.
+              <p className="vl-lead vl-entra" style={{ "--d": "0.22s" }}>
+                Voces e instrumentos en vivo para que tu celebración suene como se siente. Cantamos en El Triunfo y en toda la zona sur de Choluteca.
               </p>
-              <div className="vl-hero-acciones vl-entra" style={{ "--d": "0.28s" }}>
+              <div className="vl-hero-acciones vl-entra" style={{ "--d": "0.3s" }}>
                 <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-btn-grande">
-                  <SiWhatsapp size={19} aria-hidden="true" /> Cotizar por WhatsApp
+                  <SiWhatsapp size={19} aria-hidden="true" /> Cotizar mi fecha
                 </a>
-                <a href="#servicios" className="vl-btn vl-btn-vidrio vl-btn-grande">
-                  Ver servicios <ArrowRight size={18} aria-hidden="true" />
+                <a href={TEL_LINK} className="vl-btn vl-btn-vidrio vl-btn-grande">
+                  <Phone size={18} aria-hidden="true" /> {TELEFONO}
                 </a>
               </div>
-              <ul className="vl-hero-datos vl-entra" style={{ "--d": "0.36s" }}>
-                <li><Phone size={15} aria-hidden="true" /> <a href={TEL_LINK}>{TELEFONO}</a></li>
-                <li><MapPin size={15} aria-hidden="true" /> El Triunfo, Choluteca</li>
-              </ul>
             </div>
 
             <div className="vl-hero-logo vl-entra" style={{ "--d": "0.18s" }}>
               <div className="vl-halo" aria-hidden="true" />
-              <img src={logo} alt="Logotipo del Coro de Alabanza Vive y Canta, Parroquia El Triunfo" width="512" height="485" fetchPriority="high" />
+              <div className="vl-aro" aria-hidden="true" />
+              <img src={logo} alt="Logotipo del Coro de Alabanza Vive y Canta, Parroquia El Triunfo" width="600" height="600" fetchPriority="high" />
             </div>
           </div>
+
+          <a href="#servicios" className="vl-bajar" aria-label="Ver servicios">
+            <span />
+          </a>
         </section>
+
+        {/* ─── Cinta de celebraciones ─── */}
+        <div className="vl-cinta" aria-hidden="true">
+          <div className="vl-cinta-pista">
+            {[0, 1].map((r) => (
+              <div key={r} className="vl-cinta-grupo">
+                {CINTA.map((c, k) => (
+                  <span key={c} className={k % 2 ? "hueca" : ""}>
+                    {c} <i>✦</i>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* ─── Servicios ─── */}
         <section id="servicios" className="vl-seccion">
-          <div className="vl-wrap">
-            <header className="vl-cabecera">
+          <div className="vl-wrap vl-servicios-grid">
+            <header className="vl-cabecera vl-pegada">
               <p className="vl-eyebrow">Servicios</p>
               <h2>Música en vivo para cada celebración</h2>
-              <p>Conciertos, misas de acción de gracias, bodas y todo lo que tu comunidad necesite. Tocá una tarjeta para cotizar esa celebración.</p>
+              <p>Elegí la celebración y te escribimos el repertorio a la medida. Cada fila abre WhatsApp con tu pedido listo.</p>
+              <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-enlace">
+                Cotizar otra celebración <ArrowRight size={16} aria-hidden="true" />
+              </a>
             </header>
-            <ul className="vl-servicios">
-              {SERVICIOS.map(({ icono: Icono, titulo, texto, pedido }) => (
-                <li key={titulo}>
-                  <a
-                    className="vl-servicio"
-                    href={wa(`¡Hola, Coro Vive y Canta! Quisiera cotizar su participación en ${pedido}.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className="vl-servicio-icono"><Icono size={22} aria-hidden="true" /></span>
-                    <h3>{titulo}</h3>
-                    <p>{texto}</p>
-                    <span className="vl-servicio-cta">Cotizar <ArrowUpRight size={16} aria-hidden="true" /></span>
+            <ol className="vl-lista">
+              {SERVICIOS.map((s, k) => (
+                <li key={s.titulo}>
+                  <a href={wa(`¡Hola, Coro Vive y Canta! Quisiera cotizar su participación en ${s.pedido}.`)} target="_blank" rel="noopener noreferrer" className="vl-fila">
+                    <span className="vl-fila-n">{String(k + 1).padStart(2, "0")}</span>
+                    <span className="vl-fila-cuerpo">
+                      <h3>{s.titulo}</h3>
+                      <p>{s.texto}</p>
+                    </span>
+                    <span className="vl-fila-flecha"><ArrowUpRight size={20} aria-hidden="true" /></span>
                   </a>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
         </section>
 
-        {/* ─── Frase ─── */}
-        <section className="vl-frase" aria-label="Nuestra misión">
-          <div className="vl-wrap">
-            <p className="vl-frase-texto">
-              Cantamos para que tu celebración <em>se viva</em> desde el corazón.
-            </p>
-            <p className="vl-frase-firma">Coro de Alabanza Vive y Canta · El Triunfo</p>
-          </div>
-        </section>
+        <FraseLuz />
 
         {/* ─── Cómo contratar ─── */}
         <section id="como-contratar" className="vl-seccion">
-          <div className="vl-wrap">
-            <header className="vl-cabecera">
-              <p className="vl-eyebrow">Cómo contratar</p>
-              <h2>Tres pasos para tener coro en tu celebración</h2>
-            </header>
-            <ol className="vl-pasos">
-              {PASOS.map((p) => (
-                <li key={p.n} className="vl-paso">
-                  <span className="vl-paso-n">{p.n}</span>
-                  <h3>{p.titulo}</h3>
-                  <p>{p.texto}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="vl-centro">
+          <div className="vl-wrap vl-contratar">
+            <Programa />
+            <div>
+              <header className="vl-cabecera">
+                <p className="vl-eyebrow">Cómo contratar</p>
+                <h2>De tu mensaje al primer canto, en tres pasos</h2>
+              </header>
+              <ol className="vl-pasos">
+                {PASOS.map((p, k) => (
+                  <li key={p.titulo}>
+                    <span className="vl-paso-n">{k + 1}</span>
+                    <div>
+                      <h3>{p.titulo}</h3>
+                      <p>{p.texto}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
               <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-btn-grande">
-                <MessageCircle size={19} aria-hidden="true" /> Empezar la conversación
+                <SiWhatsapp size={19} aria-hidden="true" /> Escribir al coro
               </a>
             </div>
           </div>
         </section>
 
         {/* ─── Redes ─── */}
-        <section id="redes" className="vl-seccion vl-seccion-oscura">
+        <section id="redes" className="vl-seccion vl-oscura">
           <div className="vl-wrap">
-            <header className="vl-cabecera">
-              <p className="vl-eyebrow">Redes</p>
-              <h2>Mirá cómo cantamos</h2>
-              <p>Presentaciones, ensayos y celebraciones de la parroquia, publicadas en nuestras redes.</p>
+            <header className="vl-cabecera vl-cabecera-centro">
+              <p className="vl-eyebrow vl-eyebrow-claro">Redes</p>
+              <h2>Escuchanos antes de tu celebración</h2>
+              <p>Presentaciones, ensayos y misas de la parroquia, publicadas en nuestras redes.</p>
             </header>
             <div className="vl-redes">
               <a href={TIKTOK} target="_blank" rel="noopener noreferrer" className="vl-red vl-red-tiktok">
-                <span className="vl-red-icono"><SiTiktok size={30} aria-hidden="true" /></span>
-                <span className="vl-red-texto">
-                  <strong>TikTok</strong>
-                  <small>@vive_y_canta</small>
+                <span className="vl-red-pantalla" aria-hidden="true">
+                  <span className="vl-red-play"><Play size={26} /></span>
+                  <span className="vl-ecualizador vl-ecualizador-grande"><i /><i /><i /><i /><i /></span>
                 </span>
-                <span className="vl-red-cta">Ver videos <ArrowUpRight size={17} aria-hidden="true" /></span>
+                <span className="vl-red-pie">
+                  <span className="vl-red-icono"><SiTiktok size={22} aria-hidden="true" /></span>
+                  <span>
+                    <strong>TikTok</strong>
+                    <small>@vive_y_canta</small>
+                  </span>
+                  <span className="vl-red-cta">Ver videos <ArrowUpRight size={16} aria-hidden="true" /></span>
+                </span>
               </a>
               <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="vl-red vl-red-facebook">
-                <span className="vl-red-icono"><SiFacebook size={30} aria-hidden="true" /></span>
-                <span className="vl-red-texto">
-                  <strong>Facebook</strong>
-                  <small>Coro Vive y Canta</small>
+                <span className="vl-red-pantalla" aria-hidden="true">
+                  <img src={logo} alt="" width="220" height="220" />
                 </span>
-                <span className="vl-red-cta">Ver página <ArrowUpRight size={17} aria-hidden="true" /></span>
+                <span className="vl-red-pie">
+                  <span className="vl-red-icono"><SiFacebook size={22} aria-hidden="true" /></span>
+                  <span>
+                    <strong>Facebook</strong>
+                    <small>Coro Vive y Canta</small>
+                  </span>
+                  <span className="vl-red-cta">Ver página <ArrowUpRight size={16} aria-hidden="true" /></span>
+                </span>
               </a>
             </div>
           </div>
         </section>
 
-        {/* ─── Contacto ─── */}
-        <section id="contacto" className="vl-seccion">
+        {/* ─── Ubicación ─── */}
+        <section id="ubicacion" className="vl-seccion">
           <div className="vl-wrap">
             <header className="vl-cabecera">
-              <p className="vl-eyebrow">Contacto</p>
-              <h2>Cotizá tu fecha con el coro</h2>
-              <p>Respondemos por WhatsApp y llamada. Mientras más pronto nos escribás, más tiempo tenemos para preparar tu repertorio.</p>
+              <p className="vl-eyebrow">Ubicación</p>
+              <h2>Nos encontrás en la parroquia de El Triunfo</h2>
             </header>
-            <div className="vl-contacto">
-              <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-contacto-tarjeta vl-contacto-principal">
-                <span className="vl-contacto-icono vl-wa"><SiWhatsapp size={26} aria-hidden="true" /></span>
-                <small>WhatsApp</small>
-                <strong>{TELEFONO}</strong>
-                <span className="vl-servicio-cta">Escribir ahora <ArrowUpRight size={16} aria-hidden="true" /></span>
+            <div className="vl-mapa">
+              <div className="vl-mapa-marco">
+                <iframe
+                  title="Mapa de la Parroquia Nuestro Señor de Esquipulas, El Triunfo"
+                  src={MAPA_EMBED}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+              <div className="vl-mapa-tarjeta">
+                <span className="vl-mapa-pin"><MapPin size={22} aria-hidden="true" /></span>
+                <h3>Parroquia Nuestro Señor de Esquipulas</h3>
+                <p>Cristo de Esquipulas · El Triunfo, Choluteca, Honduras</p>
+                <p className="vl-mapa-codigo">Código del lugar: <strong>42C4+MR4</strong></p>
+                <div className="vl-mapa-acciones">
+                  <a href={MAPA_RUTA} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro">
+                    <Navigation size={17} aria-hidden="true" /> Cómo llegar
+                  </a>
+                  <a href={MAPA_ABRIR} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-borde">
+                    Abrir en Google Maps <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Cierre ─── */}
+        <section id="contacto" className="vl-cierre">
+          <div className="vl-cierre-luz" aria-hidden="true" />
+          <div className="vl-wrap vl-cierre-contenido">
+            <p className="vl-eyebrow vl-eyebrow-claro">Contacto</p>
+            <h2>¿Tenés una fecha especial?</h2>
+            <p>Escribinos con tiempo y preparamos el repertorio contigo.</p>
+            <a href={TEL_LINK} className="vl-cierre-tel">{TELEFONO}</a>
+            <div className="vl-hero-acciones vl-centro">
+              <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-btn-grande">
+                <SiWhatsapp size={19} aria-hidden="true" /> Cotizar por WhatsApp
               </a>
-              <a href={TEL_LINK} className="vl-contacto-tarjeta">
-                <span className="vl-contacto-icono"><Phone size={24} aria-hidden="true" /></span>
-                <small>Llamada</small>
-                <strong>{TELEFONO}</strong>
-                <span className="vl-servicio-cta">Llamar <ArrowUpRight size={16} aria-hidden="true" /></span>
-              </a>
-              <a href={MAPA} target="_blank" rel="noopener noreferrer" className="vl-contacto-tarjeta">
-                <span className="vl-contacto-icono"><MapPin size={24} aria-hidden="true" /></span>
-                <small>Dónde estamos</small>
-                <strong>Parroquia Nuestro Señor de Esquipulas</strong>
-                <span className="vl-contacto-detalle">El Triunfo, Choluteca, Honduras</span>
-                <span className="vl-servicio-cta">Ver en el mapa <ArrowUpRight size={16} aria-hidden="true" /></span>
+              <a href={TEL_LINK} className="vl-btn vl-btn-vidrio vl-btn-grande">
+                <Phone size={18} aria-hidden="true" /> Llamar
               </a>
             </div>
           </div>
@@ -352,7 +499,7 @@ export default function Landing({ user }) {
       <footer className="vl-pie">
         <div className="vl-wrap vl-pie-grid">
           <div className="vl-pie-marca">
-            <img src={logo} alt="" width="64" height="61" />
+            <img src={logo} alt="" width="64" height="64" />
             <div>
               <strong>Coro de Alabanza Vive y Canta</strong>
               <p>Parroquia Nuestro Señor de Esquipulas · El Triunfo, Choluteca</p>

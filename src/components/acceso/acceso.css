@@ -394,3 +394,33 @@ html.dark .dml-aviso-icono { color: #f2cf5a; }
 .dm-isotipo-marca { width: 88px; height: 84px; }
 .dml[data-fase='lista'] .dml-marca { transform: translate(0, -50%) scale(0.78); }
 .dml-hoja-cabecera h2 { font-family: var(--font-ui, -apple-system, system-ui, sans-serif); }
+
+/* ---------- Logo grande difuminado detrás del contenido ---------- */
+.dml-logo-fondo {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: calc((100% - var(--dml-hoja-h, 470px)) / 2 + 0.5rem);
+  width: min(78vw, 440px);
+  transform: translate(-50%, -50%) scale(0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s var(--dml-ease) 0.2s, transform 1.4s var(--dml-ease) 0.2s;
+}
+.dml-logo-fondo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  filter: blur(3px) saturate(1.1);
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+}
+.dml[data-fase='lista'] .dml-logo-fondo { opacity: 0.26; transform: translate(-50%, -50%) scale(1); }
+html.dark .dml[data-fase='lista'] .dml-logo-fondo { opacity: 0.2; }
+.dml[data-compacto='1'] .dml-logo-fondo { top: 9rem; width: min(52vw, 230px); }
+@media (min-width: 1024px) {
+  .dml-logo-fondo { top: 50%; left: 44%; width: min(44vw, 620px); }
+  .dml-logo-fondo img { filter: blur(4px) saturate(1.1); }
+  .dml[data-fase='lista'] .dml-logo-fondo { opacity: 0.22; }
+}
