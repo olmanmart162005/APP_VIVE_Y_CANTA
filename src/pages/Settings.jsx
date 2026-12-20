@@ -1,3 +1,4 @@
+import { VERSION_APP } from "../lib/version"
 import { useNavigate } from "react-router-dom"
 import { LogOut, Shield, Info, Smartphone, Download, CheckCircle2 } from "lucide-react"
 import Apariencia from "../components/Apariencia"
@@ -83,7 +84,7 @@ function Settings() {
               </div>
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">Sistema Oficial</p>
-                <h3 className="text-base font-bold text-[var(--text-primary)]">Coro Vive y Canta v2.0</h3>
+                <h3 className="text-base font-bold text-[var(--text-primary)]">Coro Vive y Canta · Versión {VERSION_APP}</h3>
               </div>
             </div>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
