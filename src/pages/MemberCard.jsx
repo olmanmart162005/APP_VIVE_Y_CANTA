@@ -1,25 +1,21 @@
-import { useCallback, useEffect, useState, useRef } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useParams, useNavigate } from "react-router-dom"
-import { ArrowLeft, Download, FileText, Loader2, Share, X } from "lucide-react"
+import { ArrowLeft, FileImage, FileText, Loader2 } from "lucide-react"
 import html2canvas from "html2canvas"
 import jsPDF from "jspdf"
 import { toast } from "react-hot-toast"
 
 import { supabase } from "../lib/supabase"
 import logo from "../assets/logo.png"
+import hero from "../assets/hero.png"
 import signaturePadre from "../assets/firmaPadre.png"
 import sealPastoral from "../assets/selloCorosIglesia.png"
 import sealVYC from "../assets/selloVYC.jpg"
 
 async function toBase64(url) {
   try {
-    const res = await fetch(url, { mode: "cors", cache: "no-store" })
-    if (!res.ok) return null
+    const res = await fetch(url, { mode: "cors" })
     const blob = await res.blob()
-    // Si la respuesta no es una imagen (por ejemplo un error en JSON), no sirve: en iPhone sale un "?".
-    if (!blob.type.startsWith("image/") || blob.type.includes("heic") || blob.type.includes("heif")) {
-      return await convertirAJpeg(blob)
-    }
     return await new Promise((resolve, reject) => {
       const reader = new FileReader()
       reader.onloadend = () => resolve(reader.result)
@@ -30,27 +26,6 @@ async function toBase64(url) {
     return null
   }
 }
-
-/** Convierte cualquier imagen que el navegador pueda leer a JPEG en base64 (null si no se puede). */
-async function convertirAJpeg(blob) {
-  try {
-    const bmp = await createImageBitmap(blob)
-    const c = document.createElement("canvas")
-    c.width = bmp.width
-    c.height = bmp.height
-    c.getContext("2d").drawImage(bmp, 0, 0)
-    return c.toDataURL("image/jpeg", 0.92)
-  } catch {
-    return null
-  }
-}
-
-const esIOS = () =>
-  typeof navigator !== "undefined" &&
-  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))
-
-const nombreArchivo = (nombre = "integrante", ext = "png") =>
-  `Carnet ${nombre}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9 _-]/g, "").trim() + `.${ext}`
 
 function MemberCard() {
   const { id } = useParams()
@@ -63,10 +38,6 @@ function MemberCard() {
   const [sealVYCB64, setSealVYCB64] = useState(null)
   const [signatureB64, setSignatureB64] = useState(null)
   const [downloading, setDownloading] = useState(false)
-  const [listo, setListo] = useState(false)
-  const [archivoPng, setArchivoPng] = useState(null)
-  const [vistaImagen, setVistaImagen] = useState(null)
-  const [fotoRota, setFotoRota] = useState(false)
 
   const cardRef = useRef(null)
 
@@ -83,9 +54,8 @@ function MemberCard() {
         setMember(data)
         
         // Cargar fotos y recursos estáticos en base64 para evitar errores de CORS y fallas de render en html2canvas
-        const fotoUrl = data.foto || data.foto_url
-        if (fotoUrl) {
-          const b64 = await toBase64(fotoUrl)
+        if (data.foto) {
+          const b64 = await toBase64(data.foto)
           setFotoBase64(b64)
         }
         
@@ -100,7 +70,6 @@ function MemberCard() {
         setSealPastoralB64(sealPastoralData)
         setSealVYCB64(sealVYCData)
         setSignatureB64(signatureData)
-        setListo(true)
       }
     } catch (err) {
       console.error(err)
@@ -165,79 +134,66 @@ function MemberCard() {
     }
   }
 
-  const generarPng = useCallback(async () => {
+  const crearArchivoPng = async () => {
     const canvas = await captureCard()
     if (!canvas) throw new Error("No se pudo capturar el carnet")
     const blob = await new Promise((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("No se pudo crear la imagen"))), "image/png")
     )
-    return new File([blob], nombreArchivo(member?.nombre_completo, "png"), { type: "image/png" })
-  }, [member])
-
-  // La imagen se prepara apenas carga el carnet: así el botón abre el menú de compartir de inmediato
-  // (iPhone solo lo permite si se llama justo después del toque).
-  useEffect(() => {
-    if (!listo) return
-    let vivo = true
-    const t = setTimeout(async () => {
-      try {
-        const f = await generarPng()
-        if (vivo) setArchivoPng(f)
-      } catch (err) {
-        console.warn("No se pudo preparar la imagen del carnet:", err)
-      }
-    }, 400)
-    return () => {
-      vivo = false
-      clearTimeout(t)
-    }
-  }, [listo, generarPng])
-
-  const descargarArchivo = (file) => {
-    const url = URL.createObjectURL(file)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = file.name
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 4000)
+    return new File([blob], `carnet-${member.nombre_completo}.png`, { type: "image/png" })
   }
 
-  /** Abre el menú de compartir del teléfono (Guardar imagen, WhatsApp, Facebook…); en computadora descarga el PNG. */
-  const compartirImagen = async () => {
+  // La imagen se prepara en segundo plano cuando ya cargaron la foto, los sellos y la firma.
+  // Así, al tocar "Descargar Imagen", el iPhone abre de inmediato el menú con "Guardar imagen".
+  const archivoListo = useRef(null)
+  useEffect(() => {
+    archivoListo.current = null
+    if (!member || !signatureB64) return
+    const t = setTimeout(async () => {
+      try {
+        archivoListo.current = await crearArchivoPng()
+      } catch {
+        archivoListo.current = null
+      }
+    }, 800)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [member, fotoBase64, logoB64, sealPastoralB64, sealVYCB64, signatureB64])
+
+  const downloadPNG = async () => {
     setDownloading(true)
+    const toastId = toast.loading("Generando carnet...")
     try {
-      const file = archivoPng || (await generarPng())
-      if (!archivoPng) setArchivoPng(file)
-      const puedeCompartir = typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })
-      if (puedeCompartir) {
+      const file = archivoListo.current || (await crearArchivoPng())
+
+      // En el celular: menú de compartir del sistema (Guardar imagen, WhatsApp, etc.).
+      if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+        toast.dismiss(toastId)
         try {
           await navigator.share({ files: [file], title: `Carnet de ${member.nombre_completo}` })
+          return
         } catch (err) {
           if (err?.name === "AbortError") return
-          // El navegador no dejó abrir el menú (por ejemplo, tardó mucho en prepararse): mostrar la imagen.
-          setVistaImagen(URL.createObjectURL(file))
+          // Si el menú no se pudo abrir, se descarga normal.
         }
-        return
       }
-      if (esIOS()) {
-        setVistaImagen(URL.createObjectURL(file))
-        return
-      }
-      descargarArchivo(file)
-      toast.success("Carnet descargado")
+
+      const url = URL.createObjectURL(file)
+      const link = document.createElement("a")
+      link.download = file.name
+      link.href = url
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 4000)
+
+      toast.success("Carnet descargado correctamente", { id: toastId })
     } catch (err) {
       console.error(err)
-      toast.error("No se pudo generar el carnet")
+      toast.error("Fallo al descargar carnet", { id: toastId })
     } finally {
       setDownloading(false)
     }
-  }
-
-  const cerrarVista = () => {
-    if (vistaImagen) URL.revokeObjectURL(vistaImagen)
-    setVistaImagen(null)
   }
 
   const downloadPDF = async () => {
@@ -257,17 +213,8 @@ function MemberCard() {
         format: [widthMm, heightMm] 
       })
       pdf.addImage(imgData, "PNG", 0, 0, widthMm, heightMm)
-      const pdfFile = new File([pdf.output("blob")], nombreArchivo(member.nombre_completo, "pdf"), { type: "application/pdf" })
-      if (esIOS() && typeof navigator.canShare === "function" && navigator.canShare({ files: [pdfFile] })) {
-        toast.dismiss(toastId)
-        try {
-          await navigator.share({ files: [pdfFile], title: `Carnet de ${member.nombre_completo}` })
-        } catch (err) {
-          if (err?.name !== "AbortError") descargarArchivo(pdfFile)
-        }
-        return
-      }
-      descargarArchivo(pdfFile)
+      pdf.save(`carnet-${member.nombre_completo}.pdf`)
+      
       toast.success("Carnet descargado correctamente", { id: toastId })
     } catch (err) {
       console.error(err)
@@ -289,14 +236,7 @@ function MemberCard() {
       </div>
     )
 
-  const fotoRemota = member.foto || member.foto_url
-  const fotoSrc = fotoBase64 || fotoRemota
-  const iniciales = (member.nombre_completo || "?")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0].toUpperCase())
-    .join("")
+  const fotoSrc = fotoBase64 || member.foto || hero
 
   return (
     <div className="min-h-screen bg-[var(--bg-app)] pb-24 text-[var(--text-primary)] transition-colors duration-200">
@@ -324,7 +264,7 @@ function MemberCard() {
             overflow: "hidden",
             color: "#000000"
           }}
-          className="carnet-vyc rounded-3xl shadow-2xl border-2 border-[#D4AF37]"
+          className="rounded-3xl shadow-2xl border-2 border-[#D4AF37]"
         >
           {/* Línea top */}
           <div style={{ height: "6px", background: "linear-gradient(90deg,#D4AF37,#F0D060,#B8860B)" }} />
@@ -336,6 +276,10 @@ function MemberCard() {
             position: "relative",
             overflow: "hidden",
           }}>
+            <img src={hero} alt="" style={{
+              position: "absolute", right: "-20px", top: 0,
+              height: "100%", opacity: 0.08, pointerEvents: "none",
+            }} />
             <div className="flex items-center gap-3 relative z-10">
               <img src={logoB64 || logo} alt="Logo" style={{ width: "54px", height: "54px", objectFit: "contain" }} />
               <div className="text-left">
@@ -357,13 +301,8 @@ function MemberCard() {
               background: "#f0e8d0", boxShadow: "0 4px 20px rgba(180,140,0,0.3)",
               display: "flex", alignItems: "center", justifyContent: "center"
             }}>
-              {fotoSrc && !fotoRota ? (
-                <img src={fotoSrc} alt={member.nombre_completo} {...(fotoBase64 ? {} : { crossOrigin: "anonymous" })}
-                  onError={() => setFotoRota(true)}
-                  style={{ width: "100%", height: "100%", objectFit: "cover", aspectRatio: "1/1" }} />
-              ) : (
-                <span style={{ fontSize: "34px", fontWeight: 700, color: "#8B6300", letterSpacing: "0.02em" }}>{iniciales}</span>
-              )}
+              <img src={fotoSrc} alt={member.nombre_completo} crossOrigin="anonymous"
+                style={{ width: "100%", height: "100%", objectFit: "cover", aspectRatio: "1/1" }} />
             </div>
           </div>
 
@@ -492,11 +431,11 @@ function MemberCard() {
       </div>
 
       {/* Botones */}
-      <div className="flex flex-col gap-3 justify-center mt-8 px-6 max-w-sm mx-auto">
-        <button onClick={compartirImagen} disabled={downloading || !listo}
+      <div className="flex flex-col sm:flex-row gap-3 justify-center mt-8 px-6 max-w-sm mx-auto">
+        <button onClick={downloadPNG} disabled={downloading}
           className="btn-primary w-full flex items-center justify-center gap-2">
-          {downloading || !listo ? <Loader2 size={16} className="animate-spin" /> : esIOS() ? <Share size={16} /> : <Download size={16} />}
-          {!listo ? "Preparando carnet…" : downloading ? "Generando…" : esIOS() ? "Guardar o compartir imagen" : "Descargar imagen"}
+          <FileImage size={16} />
+          {downloading ? "Generando…" : "Descargar Imagen"}
         </button>
 
         <button onClick={downloadPDF} disabled={downloading}
@@ -504,25 +443,7 @@ function MemberCard() {
           <FileText size={16} />
           {downloading ? "Generando…" : "Descargar PDF"}
         </button>
-        {esIOS() && (
-          <p className="text-center text-xs text-[var(--text-secondary)]">
-            En el menú que se abre tocá <strong>Guardar imagen</strong> para tenerlo en Fotos, o elegí WhatsApp o Facebook.
-          </p>
-        )}
       </div>
-
-      {vistaImagen && (
-        <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-4 bg-black/85 p-6 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Imagen del carnet">
-          <button type="button" onClick={cerrarVista} aria-label="Cerrar"
-            className="absolute right-4 top-[calc(env(safe-area-inset-top,0px)+16px)] grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white">
-            <X size={20} />
-          </button>
-          <img src={vistaImagen} alt={`Carnet de ${member.nombre_completo}`} className="max-h-[72vh] w-auto rounded-2xl shadow-2xl" />
-          <p className="max-w-xs text-center text-sm text-white/85">
-            Mantené presionada la imagen y tocá <strong>Guardar en Fotos</strong>.
-          </p>
-        </div>
-      )}
     </div>
   )
 }
