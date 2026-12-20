@@ -1,7 +1,26 @@
 import { supabase } from "./supabase"
 
-// Clave pública VAPID (es pública: solo sirve para que el teléfono acepte notificaciones de este servidor).
-export const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY || ""
+// Llave pública VAPID: la entrega el servidor (es pública; la privada nunca sale de Supabase).
+let clavePublica = null
+async function obtenerClavePublica() {
+  if (clavePublica) return clavePublica
+  try {
+    clavePublica = localStorage.getItem("vyc_push_clave") || null
+  } catch {
+    /* sin almacenamiento */
+  }
+  if (clavePublica) return clavePublica
+  const { data, error } = await supabase.functions.invoke("enviar-notificacion", { body: { accion: "clave" } })
+  if (error || !data?.publica) throw new Error("sin-clave")
+  clavePublica = data.publica
+  try {
+    localStorage.setItem("vyc_push_clave", clavePublica)
+  } catch {
+    /* sin almacenamiento */
+  }
+  return clavePublica
+}
+const soportaPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window
 
 const esIOS = () =>
   /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
@@ -16,11 +35,27 @@ export async function estadoNotificaciones() {
   if (esIOS() && !esInstalada()) return "instalar-ios"
   if (!("Notification" in window)) return "no-soportado"
   if (Notification.permission === "denied") return "bloqueado"
-  // Sin servidor de envío configurado: basta el permiso (avisos mientras la app está abierta o en segundo plano).
-  if (!VAPID_PUBLIC_KEY || !("PushManager" in window)) return Notification.permission === "granted" ? "activo" : "inactivo"
+  // Sin soporte de push: basta el permiso (avisos mientras la app está abierta o en segundo plano).
+  if (!soportaPush()) return Notification.permission === "granted" ? "activo" : "inactivo"
+  // Se pide la llave por adelantado para que al tocar "Activar" no haya esperas (iPhone lo exige).
+  obtenerClavePublica().catch(() => {})
   const reg = await navigator.serviceWorker.getRegistration()
   const sub = await reg?.pushManager.getSubscription()
-  return sub && Notification.permission === "granted" ? "activo" : "inactivo"
+  if (sub && Notification.permission === "granted") {
+    guardarSuscripcion(sub).catch(() => {})
+    return "activo"
+  }
+  // Ya había dado permiso (por ejemplo en la versión anterior): se suscribe solo.
+  if (Notification.permission === "granted" && reg) {
+    try {
+      const nueva = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveABytes(await obtenerClavePublica()) })
+      await guardarSuscripcion(nueva)
+      return "activo"
+    } catch {
+      return "inactivo"
+    }
+  }
+  return "inactivo"
 }
 
 const claveABytes = (base64) => {
@@ -33,13 +68,17 @@ const claveABytes = (base64) => {
 export async function activarNotificaciones() {
   const permiso = await Notification.requestPermission()
   if (permiso !== "granted") throw new Error(permiso === "denied" ? "bloqueado" : "cancelado")
-  if (!VAPID_PUBLIC_KEY || !("PushManager" in window)) return
+  if (!soportaPush()) return
 
   const reg = await navigator.serviceWorker.ready
   let sub = await reg.pushManager.getSubscription()
   if (!sub) {
-    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveABytes(VAPID_PUBLIC_KEY) })
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveABytes(await obtenerClavePublica()) })
   }
+  await guardarSuscripcion(sub)
+}
+
+async function guardarSuscripcion(sub) {
   const datos = sub.toJSON()
   const { data: sesion } = await supabase.auth.getUser()
   if (!sesion?.user) throw new Error("sin-sesion")
@@ -69,7 +108,7 @@ export async function desactivarNotificaciones() {
 
 /** Avisa a todos los dispositivos suscritos. No interrumpe si falla: el aviso ya quedó guardado. */
 export async function notificarATodos(tipo, id) {
-  if (!VAPID_PUBLIC_KEY || !id) return null
+  if (!id) return null
   try {
     const { data, error } = await supabase.functions.invoke("enviar-notificacion", { body: { tipo, id } })
     if (error) throw error
