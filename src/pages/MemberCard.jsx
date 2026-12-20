@@ -258,7 +258,7 @@ function MemberCard() {
           style={{
             width: "330px",
             minHeight: "510px",
-            fontFamily: "'Palatino Linotype', Palatino, Georgia, serif",
+            fontFamily: "'Noto Serif', 'Droid Serif', Georgia, serif",
             background: "#FFFDF6",
             position: "relative",
             overflow: "hidden",

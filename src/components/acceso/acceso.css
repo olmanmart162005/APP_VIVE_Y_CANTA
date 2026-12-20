@@ -26,7 +26,7 @@
   overflow: hidden;
   background: #15100a;
   color: #fff;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  font-family: "Noto Serif", "Droid Serif", Georgia, serif;
   -webkit-font-smoothing: antialiased;
 }
 html.dark .dml {
@@ -357,7 +357,7 @@ html.dark .dml-aviso-icono { color: #f2cf5a; }
   z-index: 300;
   background: radial-gradient(120% 80% at 50% 40%, #2a1f0e 0%, #15100a 55%, #0b0906 100%);
   color: #fff;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  font-family: "Noto Serif", "Droid Serif", Georgia, serif;
   transition: opacity 0.16s ease;
 }
 .dml-splash.saliendo { opacity: 0.999; }
@@ -380,8 +380,8 @@ html.dark .dml-aviso-icono { color: #f2cf5a; }
 /* Vive y Canta: el logotipo ya es transparente y dorado, va sin ficha */
 .dm-isotipo { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
 .dm-isotipo img { width: 100%; height: 100%; }
-.dml, .dml-splash { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; }
-.dml-titulo h1 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 700; letter-spacing: -0.01em; }
+.dml, .dml-splash { font-family: "Noto Serif", "Droid Serif", Georgia, serif; }
+.dml-titulo h1 { font-family: "Noto Serif", "Droid Serif", Georgia, serif; font-weight: 700; letter-spacing: -0.01em; }
 .dml .dml-etiqueta { text-transform: none; letter-spacing: 0; }
 .dml label.dml-check { text-transform: none; letter-spacing: 0; }
 /* "Inicio" (volver a la página pública): mientras la marca ocupa la esquina izquierda, va a la derecha junto al tema */

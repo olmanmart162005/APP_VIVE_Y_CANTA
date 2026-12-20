@@ -15,6 +15,7 @@
   overflow-x: clip;
 }
 .vl p, .vl span, .vl small, .vl a, .vl li, .vl strong { font-family: var(--font-ui); }
+.vl { --font-titulo: "Cormorant Garamond", Georgia, serif; }
 .vl h1, .vl h2 { font-family: var(--font-titulo); letter-spacing: -0.01em; }
 .vl h3 { font-family: var(--font-ui); }
 .vl-wrap { width: min(var(--vl-ancho), 100% - 2 * var(--vl-lado)); margin-inline: auto; }

@@ -1,7 +1,7 @@
 {
   "name": "sistema-coro-vive-y-canta",
   "private": true,
-  "version": "2.1.4",
+  "version": "2.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
+    "@fontsource/noto-serif": "^5.3.1",
     "@fontsource/poppins": "^5.2.7",
     "@supabase/supabase-js": "^2.105.4",
     "clsx": "^2.1.1",
