@@ -1396,12 +1396,13 @@ function Members() {
           cumpleOriginal.getMonth(),
           cumpleOriginal.getDate()
         )
-        const diffTime = cumpleEsteAnio - hoy
-        let diasFaltantes = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-        if (diasFaltantes < 0) diasFaltantes = 0
+        // Se comparan solo las fechas (medianoche local), sin la hora del día.
+        const hoyInicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())
+        const diasFaltantes = Math.round((cumpleEsteAnio - hoyInicio) / (1000 * 60 * 60 * 24))
         return { ...m, diasFaltantes, diaMes: cumpleOriginal.getDate() }
       })
-      .sort((a, b) => a.diaMes - b.diaMes)
+      // Primero el de hoy y los que vienen; al final los que ya pasaron este mes.
+      .sort((a, b) => (a.diasFaltantes < 0) - (b.diasFaltantes < 0) || a.diaMes - b.diaMes)
   }, [members])
 
   const filteredMembers = useMemo(() => {
@@ -1563,7 +1564,9 @@ function Members() {
                 cumpleaniosMes.map((m) => (
                   <div
                     key={m.id}
-                    className="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--bg-muted)] border border-[var(--border-color)]"
+                    className={`flex items-center gap-3 p-2.5 rounded-xl bg-[var(--bg-muted)] border ${
+                      m.diasFaltantes === 0 ? "border-gold/60" : "border-[var(--border-color)]"
+                    } ${m.diasFaltantes < 0 ? "opacity-60" : ""}`}
                   >
                     <div className="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-gold to-[#9A7209] flex items-center justify-center text-black">
                       <p className="text-[11px] font-black">{m.diaMes}</p>
@@ -1575,7 +1578,13 @@ function Members() {
                       <p className="text-[10px] text-[var(--text-secondary)] font-medium">
                         {m.diasFaltantes === 0
                           ? "🎉 ¡Hoy cumple años!"
-                          : `Faltan ${m.diasFaltantes} días`}
+                          : m.diasFaltantes === 1
+                            ? "Mañana cumple años"
+                            : m.diasFaltantes > 1
+                              ? `Faltan ${m.diasFaltantes} días`
+                              : m.diasFaltantes === -1
+                                ? "Cumplió años ayer"
+                                : `Cumplió hace ${Math.abs(m.diasFaltantes)} días`}
                       </p>
                     </div>
                   </div>

@@ -45,6 +45,19 @@ import {
   canManageCantos,
 } from "../services/permissions"
 
+/** "Hoy" o "Mañana" para fechas YYYY-MM-DD cercanas (según la fecha local). */
+function etiquetaDia(fecha) {
+  if (!fecha) return null
+  const [y, m, d] = String(fecha).slice(0, 10).split("-").map(Number)
+  const objetivo = new Date(y, m - 1, d)
+  const hoy = new Date()
+  hoy.setHours(0, 0, 0, 0)
+  const dias = Math.round((objetivo - hoy) / 86400000)
+  if (dias === 0) return "Hoy"
+  if (dias === 1) return "Mañana"
+  return null
+}
+
 function Dashboard() {
   const navigate = useNavigate()
   const { theme } = useTheme()
@@ -148,10 +161,13 @@ function Dashboard() {
       setTotalActivitiesCount(count || 0)
 
       if (data) {
-        // filter today or future, limit 3
-        const todayStr = new Date().toISOString().slice(0, 10)
-        const upcoming = data.filter((a) => a.fecha >= todayStr || a.estado === "pendiente").slice(0, 4)
-        setActivitiesList(upcoming.length > 0 ? upcoming : data.slice(0, 3))
+        // Solo actividades de hoy en adelante (fecha local de Honduras, no UTC) que no estén realizadas ni canceladas.
+        const hoy = new Date()
+        const todayStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`
+        const upcoming = data
+          .filter((a) => a.fecha && String(a.fecha).slice(0, 10) >= todayStr && a.estado !== "realizada" && a.estado !== "cancelada")
+          .slice(0, 4)
+        setActivitiesList(upcoming)
       }
     } catch (err) {
       console.error("Error loading activities:", err)
@@ -587,7 +603,8 @@ function Dashboard() {
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--text-secondary)] mt-1.5 font-medium">
                           <span className="flex items-center gap-1">
                             <Clock size={12} className="text-gold" />
-                            {act.fecha} • {act.hora}
+                            {etiquetaDia(act.fecha) ? <strong className="text-gold">{etiquetaDia(act.fecha)}</strong> : act.fecha}
+                            {act.hora ? ` · ${act.hora}` : ""}
                           </span>
                           <span className="flex items-center gap-1 truncate">
                             <MapPin size={12} className="text-gold" />

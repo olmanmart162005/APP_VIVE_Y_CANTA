@@ -377,12 +377,7 @@ function Activities() {
           </div>
           <div className="text-right whitespace-nowrap bg-black/10 p-3 rounded-2xl border border-black/10 min-w-[75px]">
             <span className="text-2xl font-black tracking-tight text-black">
-              {differenceInDays(
-                parseISO(eventoDestacado.fecha),
-                new Date() >= parseISO(eventoDestacado.fecha)
-                  ? parseISO(eventoDestacado.fecha)
-                  : new Date()
-              )}
+              {Math.max(0, differenceInDays(parseISO(eventoDestacado.fecha), new Date(new Date().setHours(0, 0, 0, 0))))}
             </span>
             <p className="text-[9px] font-black uppercase tracking-wider text-black/70">Días Faltan</p>
           </div>
