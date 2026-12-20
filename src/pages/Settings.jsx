@@ -1,4 +1,5 @@
 import { VERSION_APP } from "../lib/version"
+import ActivarNotificaciones from "../components/ActivarNotificaciones"
 import { useNavigate } from "react-router-dom"
 import { LogOut, Shield, Info, Smartphone, Download, CheckCircle2 } from "lucide-react"
 import Apariencia from "../components/Apariencia"
@@ -36,6 +37,7 @@ function Settings() {
           <p className="header-text-secondary mt-1 text-xs sm:text-sm">Personalización visual, preferencias y administración</p>
         </div>
 
+        <ActivarNotificaciones variante="ajuste" />
         <Apariencia />
 
         <div className="card-premium p-5 sm:p-6 space-y-5">

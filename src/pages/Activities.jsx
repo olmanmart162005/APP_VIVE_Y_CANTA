@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from "react"
+import { notificarATodos } from "../lib/push"
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -127,10 +128,13 @@ function Activities() {
           .eq("id", editingId)
         error = updateError
       } else {
-        const { error: insertError } = await supabase
+        const { data: nueva, error: insertError } = await supabase
           .from("activities")
           .insert([{ ...payload, created_by: user?.id }])
+          .select("id")
+          .single()
         error = insertError
+        if (!insertError) notificarATodos("actividad", nueva?.id)
       }
 
       if (error) throw error

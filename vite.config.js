@@ -85,6 +85,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,png,svg,ico,woff2}"],
         // No precachear imágenes de tiendas (solo sirven para publicar la app)
         globIgnores: ["**/version.json", "**/appstore-images/**", "**/android/**", "**/ios/**", "**/windows/**", "**/windows11/**"],
+        importScripts: ["/sw-push.js"],
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,

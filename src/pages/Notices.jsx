@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { notificarATodos } from "../lib/push"
 import { Pin, Plus, X, Pencil, Trash2, Bell, AlertTriangle, CheckCircle, Info } from "lucide-react"
 import { toast } from "react-hot-toast"
 
@@ -103,8 +104,14 @@ function Notices() {
         const { error } = await supabase.from("notices").update(payload).eq("id", editingId)
         if (error) throw error
       } else {
-        const { error } = await supabase.from("notices").insert([{ ...payload, created_by: user?.id }])
+        const { data: nuevo, error } = await supabase
+          .from("notices")
+          .insert([{ ...payload, created_by: user?.id }])
+          .select("id")
+          .single()
         if (error) throw error
+        // Notificación a todos los que tienen la app con notificaciones activadas (no bloquea si falla).
+        notificarATodos("aviso", nuevo?.id)
       }
 
       toast.success(editingId ? "Aviso actualizado correctamente." : "Aviso publicado correctamente.")

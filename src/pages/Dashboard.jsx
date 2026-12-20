@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react"
+import ActivarNotificaciones from "../components/ActivarNotificaciones"
 import { useNavigate } from "react-router-dom"
 import {
   CalendarDays,
@@ -403,6 +404,8 @@ function Dashboard() {
             </div>
           </div>
         </motion.div>
+
+        <ActivarNotificaciones />
 
         {/* GRÁFICO ESTADÍSTICO DE INGRESOS VS EGRESOS */}
         <motion.div variants={itemVariants} className="card-premium p-5 sm:p-6">
