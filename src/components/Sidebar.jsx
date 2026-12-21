@@ -12,7 +12,10 @@ import {
   Sparkles,
   Download,
   Bell,
+  Globe,
 } from "lucide-react"
+import { useEffect, useState } from "react"
+import { getCurrentUser } from "../services/authService"
 import { useNovedades } from "../context/NovedadesContext"
 import logoImg from "../assets/logo.png"
 import { usePwa } from "../context/PwaContext"
@@ -32,6 +35,7 @@ const MENU_CATEGORIES = [
     items: [
       { name: "Finanzas", path: "/finance", icon: DollarSign },
       { name: "Integrantes", path: "/members", icon: Users },
+      { name: "Datos de la página", path: "/datos-pagina", icon: Globe, soloAdmin: true },
     ],
   },
   {
@@ -47,6 +51,10 @@ const MENU_CATEGORIES = [
 function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
   const { promptInstall, isInstalled } = usePwa()
   const { avisos, actividades } = useNovedades()
+  const [rolActual, setRolActual] = useState("")
+  useEffect(() => {
+    getCurrentUser().then((u) => setRolActual(String(u?.role || "").toLowerCase())).catch(() => {})
+  }, [])
   const pendientes = { "/notices": avisos.length, "/activities": actividades.length }
 
   return (
@@ -105,7 +113,7 @@ function Sidebar({ isCollapsed, isMobile, onCloseMobile }) {
               </p>
             )}
 
-            {cat.items.map((item) => {
+            {cat.items.filter((it) => !it.soloAdmin || rolActual === "admin").map((item) => {
               const Icon = item.icon
               return (
                 <NavLink

@@ -26,6 +26,7 @@ const Notices = lazy(() => import("./pages/Notices"))
 const Members = lazy(() => import("./pages/Members"))
 const Gallery = lazy(() => import("./pages/Gallery"))
 const Settings = lazy(() => import("./pages/Settings"))
+const LandingConfig = lazy(() => import("./pages/LandingConfig"))
 const HojaCantos = lazy(() => import("./pages/HojaCantos"))
 import { supabase } from "./lib/supabase"
 
@@ -279,6 +280,7 @@ function AppContent() {
           <Route path="/gallery" element={renderProtected(<Gallery />)} />
           <Route path="/galeria" element={renderProtected(<Gallery />)} />
           <Route path="/settings" element={renderProtected(<Settings />)} />
+          <Route path="/datos-pagina" element={renderProtected(<LandingConfig />)} />
           <Route path="/hojas-cantos" element={renderProtected(<HojaCantos />)} />
 
           {/* Cualquier otra ruta redirige según el estado de seguridad */}

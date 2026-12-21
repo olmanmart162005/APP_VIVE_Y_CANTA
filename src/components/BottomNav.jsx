@@ -18,6 +18,7 @@ import {
   Settings as SettingsIcon,
   User,
   Users,
+  Globe,
 } from "lucide-react"
 import { getCurrentUser } from "../services/authService"
 import { supabase } from "../lib/supabase"
@@ -47,6 +48,7 @@ const GRUPOS = [
     items: [
       { to: "/finance", texto: "Finanzas", icono: DollarSign, color: "#34C759" },
       { to: "/members", texto: "Integrantes", icono: Users, color: "#007AFF" },
+      { to: "/datos-pagina", texto: "Datos de la página", icono: Globe, color: "#B8901F", soloAdmin: true },
     ],
   },
   {
@@ -59,7 +61,7 @@ const GRUPOS = [
   },
 ]
 
-const RUTAS_HOJA = ["/finance", "/notices", "/gallery", "/profile", "/settings"]
+const RUTAS_HOJA = ["/finance", "/notices", "/gallery", "/profile", "/settings", "/datos-pagina"]
 
 /** Barra inferior flotante de vidrio + hoja "Más" estilo iOS (solo móvil y tablet). */
 function BottomNav() {
@@ -172,7 +174,7 @@ function BottomNav() {
               <div key={g.titulo}>
                 <p className="vyc-ios-titulo">{g.titulo}</p>
                 <ul className="vyc-ios-grupo">
-                  {g.items.map(({ to, texto, icono: Icono, color }) => {
+                  {g.items.filter((it) => !it.soloAdmin || String(usuario?.role || "").toLowerCase() === "admin").map(({ to, texto, icono: Icono, color }) => {
                     const activa = ruta.startsWith(to)
                     return (
                       <li key={to}>

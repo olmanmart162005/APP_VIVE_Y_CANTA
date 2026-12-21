@@ -7,20 +7,9 @@ import { useTheme } from "../context/ThemeContext"
 import "./landing.css"
 import { supabase } from "../lib/supabase"
 import useMagnetico from "../components/fx/useMagnetico"
+import { enlacesLanding, useLandingConfig } from "../lib/landingConfig"
+import { SiInstagram, SiYoutube } from "react-icons/si"
 import useInclinacionVelocidad from "../components/fx/useInclinacionVelocidad"
-
-const TELEFONO = "+504 9854-6476"
-const TEL_LINK = "tel:+50498546476"
-const WHATSAPP = "50498546476"
-const TIKTOK = "https://www.tiktok.com/@vive_y_canta"
-const FACEBOOK = "https://www.facebook.com/share/1Kbz4nqRho/"
-const PLUS_CODE = "42C4+MR4, El Triunfo, Choluteca"
-const MAPA_EMBED = `https://maps.google.com/maps?q=${encodeURIComponent(PLUS_CODE + ", Honduras")}&z=16&hl=es&output=embed`
-const MAPA_ABRIR = "https://maps.google.com/?cid=1411453581992597446"
-const MAPA_RUTA = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(PLUS_CODE + ", Honduras")}`
-
-const wa = (texto) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`
-const WA_GENERAL = wa("¡Hola, Coro Vive y Canta! Me gustaría cotizar su participación en una celebración.")
 
 const SERVICIOS = [
   { titulo: "Conciertos", texto: "Alabanza y adoración en vivo para festivales, encuentros juveniles y noches de oración.", pedido: "un concierto" },
@@ -205,7 +194,7 @@ const PILARES = [
 ]
 
 /** Sobre nosotros: quiénes somos, con fotos reales de la galería del coro. */
-function Nosotros({ albumes }) {
+function Nosotros({ albumes, cfg }) {
   const fotos = (albumes ?? []).flatMap((a) => a.fotos.map((f) => f.url)).slice(0, 3)
   return (
     <section id="nosotros" className="vl-seccion vl-nosotros">
@@ -216,14 +205,8 @@ function Nosotros({ albumes }) {
             <h2>Un coro que nace de la parroquia y canta para Dios</h2>
           </header>
           <div className="vl-nosotros-texto">
-            <p>
-              Somos el <strong>Coro de Alabanza Vive y Canta</strong>, de la Parroquia Nuestro Señor de Esquipulas, en El Triunfo, Choluteca.
-              Ponemos nuestra voz al servicio de la liturgia y de la comunidad, para que cada celebración se viva con alegría y fe.
-            </p>
-            <p>
-              Ensayamos cada semana, preparamos el repertorio según el tiempo litúrgico y acompañamos las misas de la parroquia,
-              los conciertos de alabanza y las fechas especiales de las familias que nos invitan.
-            </p>
+            <p>{cfg.nosotros_parrafo1}</p>
+            {cfg.nosotros_parrafo2 && <p>{cfg.nosotros_parrafo2}</p>}
           </div>
           <ul className="vl-pilares">
             {PILARES.map(({ icono: Icono, titulo, texto }) => (
@@ -360,6 +343,11 @@ export default function Landing({ user }) {
   const [scrolled, setScrolled] = useState(false)
   const [listo, setListo] = useState(false)
   const [mapaListo, setMapaListo] = useState(false)
+  const cfg = useLandingConfig()
+  const { telLink: TEL_LINK, wa, waGeneral: WA_GENERAL, mapaEmbed: MAPA_EMBED, mapaRuta: MAPA_RUTA, mapaAbrir: MAPA_ABRIR } = enlacesLanding(cfg)
+  const TELEFONO = cfg.telefono
+  const TIKTOK = cfg.tiktok_url
+  const FACEBOOK = cfg.facebook_url
   const [albumes, setAlbumes] = useState(null)
   useEffect(() => {
     let vivo = true
@@ -522,14 +510,14 @@ export default function Landing({ user }) {
           <div className="vl-wrap vl-hero-grid">
             <div className="vl-hero-texto">
               <p className="vl-eyebrow vl-entra" style={{ "--d": "0.05s" }}>
-                <span className="vl-punto" aria-hidden="true" /> Parroquia Nuestro Señor de Esquipulas · El Triunfo
+                <span className="vl-punto" aria-hidden="true" /> {cfg.parroquia_nombre}
               </p>
               <h1 className="vl-entra" style={{ "--d": "0.12s" }}>
                 <span className="vl-h1-kicker">Coro de alabanza para misas, bodas y conciertos</span>
                 <span className="vl-h1-marca">Vive <em>y</em> Canta</span>
               </h1>
               <p className="vl-lead vl-entra" style={{ "--d": "0.22s" }}>
-                Voces e instrumentos en vivo para que tu celebración suene como se siente. Cantamos en El Triunfo y en toda la zona sur de Choluteca.
+                {cfg.hero_texto}
               </p>
               <div className="vl-hero-acciones vl-entra" style={{ "--d": "0.3s" }}>
                 <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-btn-grande" data-magnetico="12">
@@ -569,7 +557,7 @@ export default function Landing({ user }) {
         </div>
 
         {/* ─── Sobre nosotros ─── */}
-        <Nosotros albumes={albumes} />
+        <Nosotros albumes={albumes} cfg={cfg} />
 
         {/* ─── Servicios ─── */}
         <section id="servicios" className="vl-seccion">
@@ -649,7 +637,7 @@ export default function Landing({ user }) {
                   <span className="vl-red-icono"><SiTiktok size={22} aria-hidden="true" /></span>
                   <span>
                     <strong>TikTok</strong>
-                    <small>@vive_y_canta</small>
+                    <small>{cfg.tiktok_usuario}</small>
                   </span>
                   <span className="vl-red-cta">Ver videos <ArrowUpRight size={16} aria-hidden="true" /></span>
                 </span>
@@ -682,7 +670,7 @@ export default function Landing({ user }) {
               <div className="vl-mapa-marco">
                 {!mapaListo && <span className="vl-mapa-esqueleto fx-esq" aria-hidden="true" />}
                 <iframe
-                  title="Mapa de la Parroquia Nuestro Señor de Esquipulas, El Triunfo"
+                  title={`Mapa de ${cfg.parroquia_nombre}`}
                   src={MAPA_EMBED}
                   onLoad={() => setMapaListo(true)}
                   className={mapaListo ? "fx-revelar" : ""}
@@ -693,9 +681,8 @@ export default function Landing({ user }) {
               </div>
               <div className="vl-mapa-tarjeta">
                 <span className="vl-mapa-pin"><MapPin size={22} aria-hidden="true" /></span>
-                <h3>Parroquia Nuestro Señor de Esquipulas</h3>
-                <p>Cristo de Esquipulas · El Triunfo, Choluteca, Honduras</p>
-                <p className="vl-mapa-codigo">Código del lugar: <strong>42C4+MR4</strong></p>
+                <h3>{cfg.parroquia_nombre}</h3>
+                <p>{cfg.ubicacion_texto}</p>
                 <div className="vl-mapa-acciones">
                   <a href={MAPA_RUTA} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro">
                     <Navigation size={17} aria-hidden="true" /> Cómo llegar
@@ -736,12 +723,14 @@ export default function Landing({ user }) {
             <img src={logo} alt="" width="64" height="64" />
             <div>
               <strong>Coro de Alabanza Vive y Canta</strong>
-              <p>Parroquia Nuestro Señor de Esquipulas · El Triunfo, Choluteca</p>
+              <p>{cfg.parroquia_nombre} · {cfg.ubicacion_texto}</p>
             </div>
           </div>
           <div className="vl-pie-redes">
             <a href={TIKTOK} target="_blank" rel="noopener noreferrer" aria-label="TikTok del coro"><SiTiktok size={18} /></a>
             <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" aria-label="Facebook del coro"><SiFacebook size={18} /></a>
+            {cfg.instagram_url && <a href={cfg.instagram_url} target="_blank" rel="noopener noreferrer" aria-label="Instagram del coro"><SiInstagram size={18} /></a>}
+            {cfg.youtube_url && <a href={cfg.youtube_url} target="_blank" rel="noopener noreferrer" aria-label="YouTube del coro"><SiYoutube size={18} /></a>}
             <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp del coro"><SiWhatsapp size={18} /></a>
           </div>
           <div className="vl-pie-admin">
