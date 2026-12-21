@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import { Link, Navigate } from "react-router-dom"
 import { ArrowRight, ArrowUpRight, LayoutDashboard, MapPin, Menu, Moon, Navigation, Phone, Play, Sun, X } from "lucide-react"
 import { SiFacebook, SiTiktok, SiWhatsapp } from "react-icons/si"
@@ -100,48 +100,57 @@ function Polvo() {
   return <canvas ref={ref} className="vl-polvo" aria-hidden="true" />
 }
 
-/** Frase grande que se ilumina palabra por palabra mientras se recorre su sección. */
-function FraseLuz() {
+/** Misión: la frase fija, con tarjetitas de la misa flotando alrededor. Sin bloquear el scroll. */
+const TARJETAS_FLOTANTES = [
+  { t: "Canto de entrada", n: "01" },
+  { t: "Gloria", n: "02" },
+  { t: "Aleluya", n: "04" },
+  { t: "Ofertorio", n: "05" },
+  { t: "Comunión", n: "07" },
+  { t: "Ave María", n: "♥" },
+]
+
+function Mision() {
   const ref = useRef(null)
-  const [avance, setAvance] = useState(() => (reducido() ? 1 : 0))
+  const [visible, setVisible] = useState(() => reducido())
   useEffect(() => {
-    if (reducido()) return
-    let raf = 0
-    const calcular = () => {
-      raf = 0
-      const el = ref.current
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      const total = r.height - window.innerHeight
-      const v = total > 0 ? -r.top / total : 1
-      setAvance(Math.max(0, Math.min(1, v * 1.15)))
-    }
-    const alMover = () => {
-      if (!raf) raf = requestAnimationFrame(calcular)
-    }
-    calcular()
-    window.addEventListener("scroll", alMover, { passive: true })
-    window.addEventListener("resize", alMover)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener("scroll", alMover)
-      window.removeEventListener("resize", alMover)
-    }
-  }, [])
+    if (visible || !ref.current) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setVisible(true)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.25 }
+    )
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [visible])
   const palabras = FRASE.split(" ")
   return (
-    <section ref={ref} className="vl-frase" aria-label="Nuestra misión">
-      <div className="vl-frase-fija">
-        <div className="vl-wrap">
-          <p className="vl-eyebrow vl-eyebrow-claro">Nuestra misión</p>
-          <p className="vl-frase-texto">
-            {palabras.map((p, i) => (
-              <span key={i} className={i / palabras.length < avance ? "on" : ""}>
-                {p}{" "}
-              </span>
-            ))}
-          </p>
-        </div>
+    <section ref={ref} className={`vl-mision ${visible ? "visible" : ""}`} aria-label="Nuestra misión">
+      <div className="vl-mision-luz" aria-hidden="true" />
+      <div className="vl-mision-tarjetas" aria-hidden="true">
+        {TARJETAS_FLOTANTES.map((c, k) => (
+          <div key={c.t} className={`vl-flotante vl-flotante-${k + 1}`}>
+            <span className="vl-flotante-n">{c.n}</span>
+            <span className="vl-flotante-t">{c.t}</span>
+            <span className="vl-ecualizador vl-ecualizador-mini"><i /><i /><i /></span>
+          </div>
+        ))}
+      </div>
+      <div className="vl-wrap vl-mision-contenido">
+        <p className="vl-eyebrow vl-eyebrow-claro">Nuestra misión</p>
+        <p className="vl-mision-texto">
+          {palabras.map((p, i) => (
+            <Fragment key={i}>
+              <span style={{ "--i": i }} className={i >= 6 && i <= 9 ? "dorada" : ""}>
+                {p}
+              </span>{" "}
+            </Fragment>
+          ))}
+        </p>
       </div>
     </section>
   )
@@ -378,7 +387,7 @@ export default function Landing({ user }) {
             <ol className="vl-lista">
               {SERVICIOS.map((s, k) => (
                 <li key={s.titulo}>
-                  <a href={wa(`¡Hola, Coro Vive y Canta! Quisiera cotizar su participación en ${s.pedido}.`)} target="_blank" rel="noopener noreferrer" className="vl-fila fx-inclina-x">
+                  <a href={wa(`¡Hola, Coro Vive y Canta! Quisiera cotizar su participación en ${s.pedido}.`)} target="_blank" rel="noopener noreferrer" className="vl-fila">
                     <span className="vl-fila-n">{String(k + 1).padStart(2, "0")}</span>
                     <span className="vl-fila-cuerpo">
                       <h3>{s.titulo}</h3>
@@ -392,7 +401,7 @@ export default function Landing({ user }) {
           </div>
         </section>
 
-        <FraseLuz />
+        <Mision />
 
         {/* ─── Cómo contratar ─── */}
         <section id="como-contratar" className="vl-seccion">
@@ -430,7 +439,7 @@ export default function Landing({ user }) {
               <p>Presentaciones, ensayos y misas de la parroquia, publicadas en nuestras redes.</p>
             </header>
             <div className="vl-redes">
-              <a href={TIKTOK} target="_blank" rel="noopener noreferrer" className="vl-red vl-red-tiktok fx-inclina">
+              <a href={TIKTOK} target="_blank" rel="noopener noreferrer" className="vl-red vl-red-tiktok">
                 <span className="vl-red-pantalla" aria-hidden="true">
                   <span className="vl-red-play"><Play size={26} /></span>
                   <span className="vl-ecualizador vl-ecualizador-grande"><i /><i /><i /><i /><i /></span>
@@ -444,7 +453,7 @@ export default function Landing({ user }) {
                   <span className="vl-red-cta">Ver videos <ArrowUpRight size={16} aria-hidden="true" /></span>
                 </span>
               </a>
-              <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="vl-red vl-red-facebook fx-inclina">
+              <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="vl-red vl-red-facebook">
                 <span className="vl-red-pantalla" aria-hidden="true">
                   <img src={logo} alt="" width="220" height="220" />
                 </span>
