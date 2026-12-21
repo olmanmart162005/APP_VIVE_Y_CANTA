@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from "react"
 import { Link, Navigate } from "react-router-dom"
-import { ArrowRight, ArrowUpRight, LayoutDashboard, MapPin, Menu, Moon, Navigation, Phone, Play, Sun, X } from "lucide-react"
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, HandHeart, Images, LayoutDashboard, MapPin, Menu, Moon, Music2, Navigation, Phone, Play, Sun, Users, X } from "lucide-react"
 import { SiFacebook, SiTiktok, SiWhatsapp } from "react-icons/si"
 import logo from "../assets/logo.png"
 import { useTheme } from "../context/ThemeContext"
 import "./landing.css"
+import { supabase } from "../lib/supabase"
 import useMagnetico from "../components/fx/useMagnetico"
 import useInclinacionVelocidad from "../components/fx/useInclinacionVelocidad"
 
@@ -191,12 +192,184 @@ function Programa() {
   )
 }
 
+const fechaLarga = (f) => {
+  if (!f) return ""
+  const [y, m, d] = String(f).slice(0, 10).split("-").map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString("es-HN", { day: "numeric", month: "long", year: "numeric" })
+}
+
+const PILARES = [
+  { icono: Music2, titulo: "Alabanza", texto: "Cantamos para Dios en cada misa, con voces e instrumentos preparados con cariño." },
+  { icono: Users, titulo: "Comunidad", texto: "Somos jóvenes y adultos de la parroquia que crecen juntos en la fe y en la música." },
+  { icono: HandHeart, titulo: "Servicio", texto: "Acompañamos las celebraciones de las familias: bodas, quinceaños y acciones de gracias." },
+]
+
+/** Sobre nosotros: quiénes somos, con fotos reales de la galería del coro. */
+function Nosotros({ albumes }) {
+  const fotos = (albumes ?? []).flatMap((a) => a.fotos.map((f) => f.url)).slice(0, 3)
+  return (
+    <section id="nosotros" className="vl-seccion vl-nosotros">
+      <div className="vl-wrap vl-nosotros-grid">
+        <div>
+          <header className="vl-cabecera">
+            <p className="vl-eyebrow">Sobre nosotros</p>
+            <h2>Un coro que nace de la parroquia y canta para Dios</h2>
+          </header>
+          <div className="vl-nosotros-texto">
+            <p>
+              Somos el <strong>Coro de Alabanza Vive y Canta</strong>, de la Parroquia Nuestro Señor de Esquipulas, en El Triunfo, Choluteca.
+              Ponemos nuestra voz al servicio de la liturgia y de la comunidad, para que cada celebración se viva con alegría y fe.
+            </p>
+            <p>
+              Ensayamos cada semana, preparamos el repertorio según el tiempo litúrgico y acompañamos las misas de la parroquia,
+              los conciertos de alabanza y las fechas especiales de las familias que nos invitan.
+            </p>
+          </div>
+          <ul className="vl-pilares">
+            {PILARES.map(({ icono: Icono, titulo, texto }) => (
+              <li key={titulo}>
+                <span className="vl-pilar-icono"><Icono size={20} aria-hidden="true" /></span>
+                <div>
+                  <h3>{titulo}</h3>
+                  <p>{texto}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={`vl-collage ${fotos.length ? "" : "vacio"}`} aria-hidden={!fotos.length}>
+          {fotos.length ? (
+            fotos.map((u, k) => (
+              <figure key={u} className={`vl-collage-foto vl-collage-${k + 1}`}>
+                <img src={u} alt={`Coro Vive y Canta en una actividad, foto ${k + 1}`} loading="lazy" decoding="async" />
+              </figure>
+            ))
+          ) : (
+            <>
+              <span className="vl-collage-foto vl-collage-1 fx-esq" />
+              <span className="vl-collage-foto vl-collage-2 fx-esq" />
+              <span className="vl-collage-foto vl-collage-3 fx-esq" />
+            </>
+          )}
+          <img src={logo} alt="" className="vl-collage-sello" width="120" height="120" />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Galería pública: un carrusel por álbum de la app (se actualiza sola cuando se suben fotos). */
+function GaleriaPublica({ albumes }) {
+  const [actual, setActual] = useState(0)
+  const [visor, setVisor] = useState(null)
+  const pista = useRef(null)
+  const lista = albumes ?? []
+  const album = lista[actual]
+
+  useEffect(() => {
+    pista.current?.scrollTo({ left: 0 })
+  }, [actual])
+
+  useEffect(() => {
+    if (!visor) return
+    const tecla = (e) => {
+      if (e.key === "Escape") setVisor(null)
+      if (e.key === "ArrowRight") setVisor((v) => ({ ...v, i: (v.i + 1) % album.fotos.length }))
+      if (e.key === "ArrowLeft") setVisor((v) => ({ ...v, i: (v.i - 1 + album.fotos.length) % album.fotos.length }))
+    }
+    window.addEventListener("keydown", tecla)
+    return () => window.removeEventListener("keydown", tecla)
+  }, [visor, album])
+
+  if (albumes && !lista.length) return null
+
+  const mover = (dir) => {
+    const el = pista.current
+    if (!el) return
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" })
+  }
+
+  return (
+    <section id="galeria" className="vl-seccion vl-oscura vl-galeria">
+      <div className="vl-wrap">
+        <header className="vl-cabecera vl-galeria-cabecera">
+          <div>
+            <p className="vl-eyebrow vl-eyebrow-claro">Galería</p>
+            <h2>Así se viven nuestras celebraciones</h2>
+          </div>
+          {lista.length > 1 && (
+            <div className="vl-albumes" role="tablist" aria-label="Álbumes">
+              {lista.map((a, k) => (
+                <button key={a.id} type="button" role="tab" aria-selected={k === actual} className={k === actual ? "activo" : ""} onClick={() => setActual(k)}>
+                  {a.nombre}
+                </button>
+              ))}
+            </div>
+          )}
+        </header>
+
+        {album ? (
+          <>
+            <div className="vl-album-info" key={album.id}>
+              <h3>{album.nombre}</h3>
+              <p>
+                {album.fecha && <span><CalendarDays size={15} aria-hidden="true" /> {fechaLarga(album.fecha)}</span>}
+                {album.lugar && <span><MapPin size={15} aria-hidden="true" /> {album.lugar}</span>}
+                <span><Images size={15} aria-hidden="true" /> {album.total} fotos</span>
+              </p>
+            </div>
+            <div className="vl-carrusel">
+              <div ref={pista} className="vl-carrusel-pista" key={album.id}>
+                {album.fotos.map((f, k) => (
+                  <button key={f.id} type="button" className="vl-carrusel-foto" style={{ "--k": Math.min(k, 6) }} onClick={() => setVisor({ i: k })} aria-label={`Ver foto ${k + 1} de ${album.nombre}`}>
+                    <img src={f.url} alt={`${album.nombre}, foto ${k + 1}`} loading="lazy" decoding="async" />
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="vl-carrusel-flecha izq" onClick={() => mover(-1)} aria-label="Fotos anteriores"><ChevronLeft size={22} /></button>
+              <button type="button" className="vl-carrusel-flecha der" onClick={() => mover(1)} aria-label="Más fotos"><ChevronRight size={22} /></button>
+            </div>
+          </>
+        ) : (
+          <div className="vl-carrusel-pista" aria-busy="true">
+            {[0, 1, 2, 3].map((k) => <span key={k} className="vl-carrusel-foto fx-esq" />)}
+          </div>
+        )}
+      </div>
+
+      {visor && album && (
+        <div className="vl-visor" role="dialog" aria-modal="true" aria-label={`Foto ${visor.i + 1} de ${album.nombre}`} onClick={() => setVisor(null)}>
+          <img key={visor.i} src={album.fotos[visor.i].url} alt={`${album.nombre}, foto ${visor.i + 1}`} onClick={(e) => e.stopPropagation()} />
+          <button type="button" className="vl-visor-cerrar" onClick={() => setVisor(null)} aria-label="Cerrar"><X size={22} /></button>
+          {album.fotos.length > 1 && (
+            <>
+              <button type="button" className="vl-visor-flecha izq" onClick={(e) => (e.stopPropagation(), setVisor((v) => ({ i: (v.i - 1 + album.fotos.length) % album.fotos.length })))} aria-label="Anterior"><ChevronLeft size={26} /></button>
+              <button type="button" className="vl-visor-flecha der" onClick={(e) => (e.stopPropagation(), setVisor((v) => ({ i: (v.i + 1) % album.fotos.length })))} aria-label="Siguiente"><ChevronRight size={26} /></button>
+            </>
+          )}
+          <p className="vl-visor-pie">{album.nombre} · {visor.i + 1} / {album.fotos.length}</p>
+        </div>
+      )}
+    </section>
+  )
+}
+
 export default function Landing({ user }) {
   const { theme, toggleTheme } = useTheme()
   const [menu, setMenu] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [listo, setListo] = useState(false)
   const [mapaListo, setMapaListo] = useState(false)
+  const [albumes, setAlbumes] = useState(null)
+  useEffect(() => {
+    let vivo = true
+    supabase
+      .rpc("galeria_publica", { p_max_fotos: 24 })
+      .then(({ data, error }) => vivo && setAlbumes(error ? [] : Array.isArray(data) ? data : []))
+    return () => {
+      vivo = false
+    }
+  }, [])
   const raiz = useRef(null)
   const linksRef = useRef(null)
   const [pildora, setPildora] = useState(null)
@@ -229,10 +402,11 @@ export default function Landing({ user }) {
 
   const admin = conSesion ? { to: "/dashboard", texto: "Ir al panel" } : { to: "/acceso", texto: "Administración" }
   const enlaces = [
-    ["#servicios", "Servicios"],
-    ["#como-contratar", "Cómo contratar"],
-    ["#redes", "Redes"],
-    ["#ubicacion", "Ubicación"],
+    ["#nosotros", "Nosotros", "Quiénes somos"],
+    ["#servicios", "Servicios", "Misas, bodas y conciertos"],
+    ["#galeria", "Galería", "Fotos de nuestras actividades"],
+    ["#como-contratar", "Cómo contratar", "Tres pasos sencillos"],
+    ["#ubicacion", "Ubicación", "Parroquia de El Triunfo"],
   ]
 
   return (
@@ -286,20 +460,41 @@ export default function Landing({ user }) {
 
       {/* Menú móvil de pantalla completa */}
       <div className={`vl-menu ${menu ? "abierto" : ""}`} role="dialog" aria-modal="true" aria-label="Menú" aria-hidden={!menu}>
+        <div className="vl-menu-fondo" aria-hidden="true">
+          <img src={logo} alt="" />
+        </div>
         <div className="vl-menu-cabecera">
-          <img src={logo} alt="" width="52" height="52" />
+          <span className="vl-menu-marca">
+            <img src={logo} alt="" width="44" height="44" />
+            <span>
+              <strong>Vive y Canta</strong>
+              <small>Coro de alabanza</small>
+            </span>
+          </span>
           <button type="button" className="vl-icono-btn" onClick={() => setMenu(false)} aria-label="Cerrar menú" tabIndex={menu ? 0 : -1}>
             <X size={22} />
           </button>
         </div>
         <nav className="vl-menu-links">
-          {enlaces.map(([href, t], k) => (
+          {enlaces.map(([href, t, sub], k) => (
             <a key={href} href={href} onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1} style={{ "--k": k }}>
-              {t} <ArrowRight size={22} aria-hidden="true" />
+              <span className="vl-menu-n">{String(k + 1).padStart(2, "0")}</span>
+              <span className="vl-menu-t">
+                <strong>{t}</strong>
+                <small>{sub}</small>
+              </span>
+              <span className="vl-menu-flecha"><ArrowUpRight size={18} aria-hidden="true" /></span>
             </a>
           ))}
         </nav>
-        <div className="vl-menu-acciones">
+        <div className="vl-menu-acciones" style={{ "--k": enlaces.length }}>
+          <div className="vl-menu-redes">
+            <a href={TEL_LINK} tabIndex={menu ? 0 : -1}><Phone size={16} aria-hidden="true" /> {TELEFONO}</a>
+            <span>
+              <a href={TIKTOK} target="_blank" rel="noopener noreferrer" aria-label="TikTok del coro" tabIndex={menu ? 0 : -1}><SiTiktok size={17} /></a>
+              <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" aria-label="Facebook del coro" tabIndex={menu ? 0 : -1}><SiFacebook size={17} /></a>
+            </span>
+          </div>
           <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro" tabIndex={menu ? 0 : -1}>
             <SiWhatsapp size={18} aria-hidden="true" /> Cotizar por WhatsApp
           </a>
@@ -373,6 +568,9 @@ export default function Landing({ user }) {
           </div>
         </div>
 
+        {/* ─── Sobre nosotros ─── */}
+        <Nosotros albumes={albumes} />
+
         {/* ─── Servicios ─── */}
         <section id="servicios" className="vl-seccion">
           <div className="vl-wrap vl-servicios-grid">
@@ -402,6 +600,9 @@ export default function Landing({ user }) {
         </section>
 
         <Mision />
+
+        {/* ─── Galería ─── */}
+        <GaleriaPublica albumes={albumes} />
 
         {/* ─── Cómo contratar ─── */}
         <section id="como-contratar" className="vl-seccion">

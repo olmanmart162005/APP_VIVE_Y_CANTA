@@ -1,0 +1,2 @@
+-- Aplicada en producción el 21-dic-2026: galería pública de solo lectura para la landing.
+-- Ver la función public.galeria_publica(p_max_fotos integer) en Supabase.
