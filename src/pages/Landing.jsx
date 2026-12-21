@@ -5,6 +5,8 @@ import { SiFacebook, SiTiktok, SiWhatsapp } from "react-icons/si"
 import logo from "../assets/logo.png"
 import { useTheme } from "../context/ThemeContext"
 import "./landing.css"
+import useMagnetico from "../components/fx/useMagnetico"
+import useInclinacionVelocidad from "../components/fx/useInclinacionVelocidad"
 
 const TELEFONO = "+504 9854-6476"
 const TEL_LINK = "tel:+50498546476"
@@ -185,6 +187,12 @@ export default function Landing({ user }) {
   const [menu, setMenu] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [listo, setListo] = useState(false)
+  const [mapaListo, setMapaListo] = useState(false)
+  const raiz = useRef(null)
+  const linksRef = useRef(null)
+  const [pildora, setPildora] = useState(null)
+  useMagnetico(raiz)
+  useInclinacionVelocidad(raiz, 3.5)
   const conSesion = Boolean(user?.profileLoaded)
 
   useEffect(() => {
@@ -219,7 +227,7 @@ export default function Landing({ user }) {
   ]
 
   return (
-    <div className={`vl ${listo ? "vl-listo" : ""}`}>
+    <div ref={raiz} className={`vl ${listo ? "vl-listo" : ""}`}>
       <a href="#contenido" className="vl-saltar">Saltar al contenido</a>
 
       {/* ─── Navegación ─── */}
@@ -232,9 +240,22 @@ export default function Landing({ user }) {
               <small>Coro de alabanza</small>
             </span>
           </a>
-          <nav className="vl-links" aria-label="Secciones">
+          <nav
+            ref={linksRef}
+            className="vl-links"
+            aria-label="Secciones"
+            onMouseLeave={() => setPildora(null)}
+          >
+            {pildora && <span className="vl-links-pildora" style={{ left: pildora.x, width: pildora.w }} aria-hidden="true" />}
             {enlaces.map(([href, t]) => (
-              <a key={href} href={href}>{t}</a>
+              <a
+                key={href}
+                href={href}
+                onMouseEnter={(e) => setPildora({ x: e.currentTarget.offsetLeft, w: e.currentTarget.offsetWidth })}
+                onFocus={(e) => setPildora({ x: e.currentTarget.offsetLeft, w: e.currentTarget.offsetWidth })}
+              >
+                {t}
+              </a>
             ))}
           </nav>
           <div className="vl-nav-acciones">
@@ -244,7 +265,7 @@ export default function Landing({ user }) {
             <Link to={admin.to} className="vl-btn vl-btn-vidrio vl-solo-escritorio">
               <LayoutDashboard size={16} aria-hidden="true" /> {admin.texto}
             </Link>
-            <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-solo-escritorio">
+            <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-solo-escritorio" data-magnetico="8">
               <SiWhatsapp size={16} aria-hidden="true" /> Cotizar
             </a>
             <button type="button" className="vl-icono-btn vl-solo-movil" onClick={() => setMenu(true)} aria-label="Abrir menú" aria-expanded={menu}>
@@ -307,10 +328,10 @@ export default function Landing({ user }) {
                 Voces e instrumentos en vivo para que tu celebración suene como se siente. Cantamos en El Triunfo y en toda la zona sur de Choluteca.
               </p>
               <div className="vl-hero-acciones vl-entra" style={{ "--d": "0.3s" }}>
-                <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-btn-grande">
+                <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-btn-grande" data-magnetico="12">
                   <SiWhatsapp size={19} aria-hidden="true" /> Cotizar mi fecha
                 </a>
-                <a href={TEL_LINK} className="vl-btn vl-btn-vidrio vl-btn-grande">
+                <a href={TEL_LINK} className="vl-btn vl-btn-vidrio vl-btn-grande" data-magnetico="8">
                   <Phone size={18} aria-hidden="true" /> {TELEFONO}
                 </a>
               </div>
@@ -329,7 +350,7 @@ export default function Landing({ user }) {
         </section>
 
         {/* ─── Cinta de celebraciones ─── */}
-        <div className="vl-cinta" aria-hidden="true">
+        <div className="vl-cinta fx-inclina" aria-hidden="true">
           <div className="vl-cinta-pista">
             {[0, 1].map((r) => (
               <div key={r} className="vl-cinta-grupo">
@@ -357,7 +378,7 @@ export default function Landing({ user }) {
             <ol className="vl-lista">
               {SERVICIOS.map((s, k) => (
                 <li key={s.titulo}>
-                  <a href={wa(`¡Hola, Coro Vive y Canta! Quisiera cotizar su participación en ${s.pedido}.`)} target="_blank" rel="noopener noreferrer" className="vl-fila">
+                  <a href={wa(`¡Hola, Coro Vive y Canta! Quisiera cotizar su participación en ${s.pedido}.`)} target="_blank" rel="noopener noreferrer" className="vl-fila fx-inclina-x">
                     <span className="vl-fila-n">{String(k + 1).padStart(2, "0")}</span>
                     <span className="vl-fila-cuerpo">
                       <h3>{s.titulo}</h3>
@@ -393,7 +414,7 @@ export default function Landing({ user }) {
                   </li>
                 ))}
               </ol>
-              <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-btn-grande">
+              <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-btn-grande" data-magnetico="12">
                 <SiWhatsapp size={19} aria-hidden="true" /> Escribir al coro
               </a>
             </div>
@@ -409,7 +430,7 @@ export default function Landing({ user }) {
               <p>Presentaciones, ensayos y misas de la parroquia, publicadas en nuestras redes.</p>
             </header>
             <div className="vl-redes">
-              <a href={TIKTOK} target="_blank" rel="noopener noreferrer" className="vl-red vl-red-tiktok">
+              <a href={TIKTOK} target="_blank" rel="noopener noreferrer" className="vl-red vl-red-tiktok fx-inclina">
                 <span className="vl-red-pantalla" aria-hidden="true">
                   <span className="vl-red-play"><Play size={26} /></span>
                   <span className="vl-ecualizador vl-ecualizador-grande"><i /><i /><i /><i /><i /></span>
@@ -423,7 +444,7 @@ export default function Landing({ user }) {
                   <span className="vl-red-cta">Ver videos <ArrowUpRight size={16} aria-hidden="true" /></span>
                 </span>
               </a>
-              <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="vl-red vl-red-facebook">
+              <a href={FACEBOOK} target="_blank" rel="noopener noreferrer" className="vl-red vl-red-facebook fx-inclina">
                 <span className="vl-red-pantalla" aria-hidden="true">
                   <img src={logo} alt="" width="220" height="220" />
                 </span>
@@ -449,9 +470,12 @@ export default function Landing({ user }) {
             </header>
             <div className="vl-mapa">
               <div className="vl-mapa-marco">
+                {!mapaListo && <span className="vl-mapa-esqueleto fx-esq" aria-hidden="true" />}
                 <iframe
                   title="Mapa de la Parroquia Nuestro Señor de Esquipulas, El Triunfo"
                   src={MAPA_EMBED}
+                  onLoad={() => setMapaListo(true)}
+                  className={mapaListo ? "fx-revelar" : ""}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   allowFullScreen
@@ -484,10 +508,10 @@ export default function Landing({ user }) {
             <p>Escribinos con tiempo y preparamos el repertorio contigo.</p>
             <a href={TEL_LINK} className="vl-cierre-tel">{TELEFONO}</a>
             <div className="vl-hero-acciones vl-centro">
-              <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-btn-grande">
+              <a href={WA_GENERAL} target="_blank" rel="noopener noreferrer" className="vl-btn vl-btn-oro vl-btn-grande" data-magnetico="12">
                 <SiWhatsapp size={19} aria-hidden="true" /> Cotizar por WhatsApp
               </a>
-              <a href={TEL_LINK} className="vl-btn vl-btn-vidrio vl-btn-grande">
+              <a href={TEL_LINK} className="vl-btn vl-btn-vidrio vl-btn-grande" data-magnetico="8">
                 <Phone size={18} aria-hidden="true" /> Llamar
               </a>
             </div>

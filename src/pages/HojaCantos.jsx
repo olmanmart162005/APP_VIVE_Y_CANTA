@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import MantenerParaBorrar from "../components/fx/MantenerParaBorrar"
 import { toast } from "react-hot-toast"
 import {
   Music4,
@@ -6,7 +7,6 @@ import {
   Search,
   Filter,
   Eye,
-  Trash2,
   Download,
   FileText,
   Loader2,
@@ -498,10 +498,10 @@ function HojaCantos() {
     setSelectedRecord(item)
   }
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id, confirmado = false) => {
     if (!ensureManagePermission()) return
 
-    if (!window.confirm("¿Eliminar esta hoja de cantos?")) return
+    if (!confirmado && !window.confirm("¿Eliminar esta hoja de cantos?")) return
     try {
       const { error } = await supabase.from("hojas_cantos").delete().eq("id", id)
       if (error) throw error
@@ -1007,9 +1007,7 @@ function HojaCantos() {
                         </button>
                       )}
                       {isDeleteAllowed && (
-                        <button onClick={() => handleDelete(item.id)} className="btn-danger flex-1 min-w-[95px] py-2 text-xs inline-flex items-center justify-center gap-1 cursor-pointer">
-                          <Trash2 size={13} /> Eliminar
-                        </button>
+                        <MantenerParaBorrar className="flex-1 min-w-[150px]" texto="Mantener para eliminar" onConfirm={() => handleDelete(item.id, true)} />
                       )}
                     </div>
                   </div>

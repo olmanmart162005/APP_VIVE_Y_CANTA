@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from "react"
+import MantenerParaBorrar from "../components/fx/MantenerParaBorrar"
 import { notificarATodos } from "../lib/push"
 import {
   Calendar as CalendarIcon,
@@ -149,9 +150,8 @@ function Activities() {
     }
   }
 
-  const handleDelete = async (id) => {
-    const confirmDelete = window.confirm("¿Está seguro de eliminar esta actividad definitivamente?")
-    if (!confirmDelete) return
+  const handleDelete = async (id, confirmado = false) => {
+    if (!confirmado && !window.confirm("¿Está seguro de eliminar esta actividad definitivamente?")) return
 
     try {
       const { error } = await supabase.from("activities").delete().eq("id", id)
@@ -905,12 +905,7 @@ function Activities() {
                 >
                   Editar
                 </button>
-                <button
-                  onClick={() => handleDelete(selectedActivity.id)}
-                  className="btn-secondary flex-1 py-2 text-xs text-red-450 bg-red-500/10 border-red-500/20 hover:bg-red-500/25 transition-all"
-                >
-                  Eliminar
-                </button>
+                <MantenerParaBorrar className="flex-1" texto="Mantener para eliminar" onConfirm={() => handleDelete(selectedActivity.id, true)} />
               </div>
             )}
           </div>

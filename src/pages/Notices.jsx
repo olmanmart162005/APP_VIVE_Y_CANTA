@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
+import MantenerParaBorrar from "../components/fx/MantenerParaBorrar"
 import { notificarATodos } from "../lib/push"
-import { Pin, Plus, X, Pencil, Trash2, Bell, AlertTriangle, CheckCircle, Info } from "lucide-react"
+import { Pin, Plus, X, Pencil, Bell, AlertTriangle, CheckCircle, Info } from "lucide-react"
 import { toast } from "react-hot-toast"
 
 import { getCurrentUser } from "../services/authService"
@@ -125,8 +126,8 @@ function Notices() {
     }
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("¿Eliminar este aviso definitivamente?")) return
+  const handleDelete = async (id, confirmado = false) => {
+    if (!confirmado && !window.confirm("¿Eliminar este aviso definitivamente?")) return
     try {
       const { error } = await supabase.from("notices").delete().eq("id", id)
       if (error) throw error
@@ -320,13 +321,7 @@ function Notices() {
                         <Pencil size={12} />
                         Editar
                       </button>
-                      <button
-                        onClick={() => handleDelete(item.id)}
-                        className="flex items-center gap-1.5 text-xs font-bold text-red-400 bg-red-500/10 border border-red-500/20 px-3.5 py-2 rounded-xl hover:bg-red-500/20 transition-all"
-                      >
-                        <Trash2 size={12} />
-                        Eliminar
-                      </button>
+                      <MantenerParaBorrar texto="Mantener para eliminar" onConfirm={() => handleDelete(item.id, true)} />
                     </div>
                   )}
                 </div>

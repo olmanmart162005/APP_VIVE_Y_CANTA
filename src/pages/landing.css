@@ -80,9 +80,11 @@
   position: fixed; inset: 0; z-index: 150; display: flex; flex-direction: column;
   padding: calc(12px + env(safe-area-inset-top, 0px)) var(--vl-lado) calc(24px + env(safe-area-inset-bottom, 0px));
   background: rgba(13, 10, 6, 0.94); color: #fff; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
-  opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s;
+  visibility: hidden; clip-path: circle(0px at calc(100% - var(--vl-lado) - 22px) calc(env(safe-area-inset-top, 0px) + 34px));
+  transition: clip-path 0.6s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s linear 0.6s;
 }
-.vl-menu.abierto { opacity: 1; visibility: visible; }
+/* 7) Menú que se abre desde el botón: círculo que crece desde el ícono */
+.vl-menu.abierto { visibility: visible; clip-path: circle(150vmax at calc(100% - var(--vl-lado) - 22px) calc(env(safe-area-inset-top, 0px) + 34px)); transition: clip-path 0.7s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s; }
 .vl-menu-cabecera { display: flex; align-items: center; justify-content: space-between; height: 52px; }
 .vl-menu-cabecera img { width: 44px; }
 .vl-menu .vl-icono-btn { color: #fff; border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08); }
@@ -379,3 +381,16 @@ html.dark .vl-mapa-marco iframe { filter: invert(0.9) hue-rotate(180deg) saturat
 @media (max-width: 900px) {
   .vl .vl-h1-marca { font-size: clamp(3.6rem, 19vw, 5.6rem); }
 }
+
+/* 4) Pastilla que se desliza entre los enlaces del menú */
+.vl-links { position: relative; }
+.vl-links a { position: relative; z-index: 1; }
+.vl-links-pildora { position: absolute; top: 50%; height: 36px; margin-top: -18px; border-radius: 999px; z-index: 0;
+  background: rgba(var(--gold-rgb), 0.16); border: 1px solid rgba(var(--gold-rgb), 0.3);
+  transition: left 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.vl-nav:not(.vl-nav-solida) .vl-links-pildora { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.22); }
+/* 5) Esqueleto del mapa mientras carga */
+.vl-mapa-esqueleto { position: absolute; inset: 0; z-index: 1; border-radius: 0; }
+/* 9) Inclinación: la cinta se dobla según la velocidad del scroll */
+.vl-cinta.fx-inclina { transform: skewY(calc(var(--fx-sesgo, 0deg) * 0.6)) rotate(calc(var(--fx-sesgo, 0deg) * -0.4)); }
+.vl-links a::after { display: none; }

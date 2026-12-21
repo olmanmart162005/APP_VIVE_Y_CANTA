@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react"
+import useInclinacionVelocidad from "../components/fx/useInclinacionVelocidad"
+import CorazonLiquido from "../components/fx/CorazonLiquido"
+import BotonProgreso from "../components/fx/BotonProgreso"
 import {
   Image as ImageIcon,
   Upload,
@@ -85,6 +88,7 @@ function formatFileSize(bytes = 0) {
 }
 
 function Gallery() {
+  useInclinacionVelocidad(null, 2.5)
   const [albums, setAlbums] = useState([])
   const [totalPhotosCount, setTotalPhotosCount] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -911,27 +915,18 @@ function Gallery() {
                 {/* Botones de administración y descarga del álbum */}
                 <div className="flex flex-wrap items-center gap-2">
                   {activePhotos.length > 0 && (
-                    <button
+                    <BotonProgreso
                       type="button"
                       disabled={downloadingAlbum}
+                      estado={downloadingAlbum ? "cargando" : "listo"}
+                      progreso={albumDownloadProgress.total ? albumDownloadProgress.current / albumDownloadProgress.total : undefined}
                       onClick={(e) => handleDownloadAlbum(activeAlbum, e)}
-                      className="px-3.5 py-2 rounded-2xl bg-[#111111]/85 hover:bg-[#111111] text-gold border border-gold/40 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-md disabled:opacity-60"
-                      title="Descargar fotografías de este álbum en calidad original"
+                      className="min-h-[38px] px-3.5 py-2 rounded-2xl bg-[#111111]/85 hover:bg-[#111111] text-gold border border-gold/40 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-md"
+                      title={downloadingAlbum ? `Descargando ${albumDownloadProgress.current} de ${albumDownloadProgress.total}` : "Descargar fotografías de este álbum en calidad original"}
                     >
-                      {downloadingAlbum ? (
-                        <>
-                          <Loader2 size={15} className="animate-spin text-gold" />
-                          <span>
-                            Descargando ({albumDownloadProgress.current}/{albumDownloadProgress.total})…
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Download size={15} />
-                          <span>Descargar Álbum</span>
-                        </>
-                      )}
-                    </button>
+                      <Download size={15} />
+                      <span>Descargar Álbum</span>
+                    </BotonProgreso>
                   )}
 
                   {activeAlbum.isLegacyGroup && isAuthorizedToManage && albums.length > 1 && (
@@ -955,7 +950,7 @@ function Gallery() {
                           resetCreateModalState()
                           setShowAddPhotosModal(true)
                         }}
-                        className="btn-primary !py-2 !px-4 text-xs inline-flex items-center gap-1.5 bg-[#111111] !text-gold hover:bg-[#252525] border border-gold/40 cursor-pointer shadow-md"
+                        className="px-3.5 py-2 rounded-2xl bg-[#111111]/85 hover:bg-[#111111] text-gold border border-gold/40 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-md"
                       >
                         <Plus size={16} />
                         <span>Agregar Fotografías</span>
@@ -1116,7 +1111,7 @@ function Gallery() {
                   return (
                     <div
                       key={photo.id || idx}
-                      className="card-premium overflow-hidden group relative flex flex-col justify-between transition-all duration-200 hover:shadow-xl hover:border-gold/60"
+                      className="card-premium fx-inclina overflow-hidden group relative flex flex-col justify-between transition-all duration-200 hover:shadow-xl hover:border-gold/60"
                     >
                       <div
                         onClick={() => setLightboxIndex(idx)}
@@ -2384,6 +2379,10 @@ function Gallery() {
               onClick={(e) => e.stopPropagation()}
               className="max-h-[72vh] max-w-full w-auto object-contain rounded-lg shadow-2xl transition-all duration-200"
             />
+
+            <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-8 z-20" onClick={(e) => e.stopPropagation()}>
+              <CorazonLiquido key={currentLightboxPhoto.id} id={currentLightboxPhoto.id || currentLightboxPhoto.imagen_url} />
+            </div>
 
             {activePhotos.length > 1 && (
               <button

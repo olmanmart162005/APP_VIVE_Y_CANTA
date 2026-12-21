@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useRef } from "react"
+import { TarjetasEsqueleto } from "../components/fx/Esqueleto"
 import { useNavigate } from "react-router-dom"
 import Avatar from "react-avatar"
 import {
@@ -1597,15 +1598,10 @@ function Members() {
         {/* Columna derecha: Lista de tarjetas de integrantes */}
         <div className="space-y-4 lg:col-span-3">
           {loading ? (
-            <div className="bg-[var(--bg-card)] rounded-3xl p-12 text-center border border-[var(--border-color)] flex flex-col items-center gap-3">
-              <Loader2 className="animate-spin text-gold" size={28} />
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                Cargando directorio de integrantes…
-              </p>
-            </div>
+            <TarjetasEsqueleto cantidad={6} />
           ) : (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 fx-revelar">
                 {filteredMembers.map((member) => {
                   const edad =
                     member.edad ?? calculateAgeFromBirthdate(member.fecha_nacimiento)

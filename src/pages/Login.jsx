@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
+import BotonProgreso from "../components/fx/BotonProgreso"
 import { useNavigate } from "react-router-dom"
-import { Lock, User, Loader2, Eye, EyeOff } from "lucide-react"
+import { Lock, User, Eye, EyeOff } from "lucide-react"
 import { toast } from "react-hot-toast"
 
 import { supabase } from "../lib/supabase"
@@ -178,9 +179,9 @@ function Login({ user }) {
 
         <div className="dml-alerta" aria-live="polite" />
 
-        <button type="submit" disabled={loading} className="dml-boton login-submit">
-          {loading ? <><Loader2 size={18} className="dml-giro" aria-hidden="true" /> Verificando…</> : "Iniciar sesión"}
-        </button>
+        <BotonProgreso type="submit" disabled={loading} estado={loading ? "cargando" : "listo"} className="dml-boton login-submit" aria-label={loading ? "Verificando" : "Iniciar sesión"}>
+          Iniciar sesión
+        </BotonProgreso>
         <p className="dml-ayuda dml-ayuda-pie">¿Olvidaste tu contraseña? Pídele a la administración del coro que la restablezca.</p>
       </form>
     </AccesoOndas>

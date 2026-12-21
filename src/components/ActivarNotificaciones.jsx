@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import Interruptor from "./fx/Interruptor"
 import { Bell, BellOff, BellRing, Loader2, Share, X } from "lucide-react"
 import { toast } from "react-hot-toast"
 import { activarNotificaciones, desactivarNotificaciones, estadoNotificaciones } from "../lib/push"
@@ -88,16 +89,18 @@ export default function ActivarNotificaciones({ variante = "tarjeta" }) {
         <strong>{titulo}</strong>
         <p>{texto}</p>
       </div>
-      {estado === "inactivo" && (
+      {variante === "ajuste" && (estado === "inactivo" || estado === "activo") && (
+        <Interruptor
+          activo={estado === "activo"}
+          disabled={trabajando}
+          etiqueta="Notificaciones de avisos y actividades"
+          onChange={(v) => (v ? activar() : desactivar())}
+        />
+      )}
+      {estado === "inactivo" && variante === "tarjeta" && (
         <button type="button" className="vyc-push-boton" onClick={activar} disabled={trabajando}>
           {trabajando ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />}
           Activar
-        </button>
-      )}
-      {estado === "activo" && variante === "ajuste" && (
-        <button type="button" className="vyc-push-boton vyc-push-boton-sec" onClick={desactivar} disabled={trabajando}>
-          {trabajando ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <BellOff size={16} aria-hidden="true" />}
-          Desactivar
         </button>
       )}
       {variante === "tarjeta" && (

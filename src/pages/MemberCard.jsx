@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react"
+import BotonProgreso from "../components/fx/BotonProgreso"
 import { useParams, useNavigate } from "react-router-dom"
 import { ArrowLeft, FileImage, FileText, Loader2 } from "lucide-react"
 import html2canvas from "html2canvas"
@@ -38,6 +39,7 @@ function MemberCard() {
   const [sealVYCB64, setSealVYCB64] = useState(null)
   const [signatureB64, setSignatureB64] = useState(null)
   const [downloading, setDownloading] = useState(false)
+  const [estadoPng, setEstadoPng] = useState("listo")
 
   const cardRef = useRef(null)
 
@@ -162,6 +164,8 @@ function MemberCard() {
 
   const downloadPNG = async () => {
     setDownloading(true)
+    setEstadoPng("cargando")
+    let exito = false
     const toastId = toast.loading("Generando carnet...")
     try {
       const file = archivoListo.current || (await crearArchivoPng())
@@ -171,6 +175,7 @@ function MemberCard() {
         toast.dismiss(toastId)
         try {
           await navigator.share({ files: [file], title: `Carnet de ${member.nombre_completo}` })
+          exito = true
           return
         } catch (err) {
           if (err?.name === "AbortError") return
@@ -187,12 +192,15 @@ function MemberCard() {
       link.remove()
       setTimeout(() => URL.revokeObjectURL(url), 4000)
 
+      exito = true
       toast.success("Carnet descargado correctamente", { id: toastId })
     } catch (err) {
       console.error(err)
       toast.error("Fallo al descargar carnet", { id: toastId })
     } finally {
       setDownloading(false)
+      setEstadoPng(exito ? "hecho" : "listo")
+      if (exito) setTimeout(() => setEstadoPng("listo"), 1800)
     }
   }
 
@@ -432,11 +440,11 @@ function MemberCard() {
 
       {/* Botones */}
       <div className="flex flex-col sm:flex-row gap-3 justify-center mt-8 px-6 max-w-sm mx-auto">
-        <button onClick={downloadPNG} disabled={downloading}
+        <BotonProgreso onClick={downloadPNG} disabled={downloading} estado={estadoPng}
           className="btn-primary w-full flex items-center justify-center gap-2">
           <FileImage size={16} />
-          {downloading ? "Generando…" : "Descargar Imagen"}
-        </button>
+          Descargar Imagen
+        </BotonProgreso>
 
         <button onClick={downloadPDF} disabled={downloading}
           className="btn-secondary w-full flex items-center justify-center gap-2">

@@ -190,7 +190,7 @@ function TopNavbar({ onToggleMobileMenu, isCollapsed, onToggleCollapse }) {
                   className="fixed inset-0 z-40"
                   onClick={() => setProfileDropdownOpen(false)}
                 />
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-2xl p-2 z-50 fx-menu-boton">
                   <div className="px-3 py-2 border-b border-[var(--border-color)] mb-1">
                     <p className="text-xs font-bold text-[var(--text-primary)] truncate">
                       {user?.nombre_completo || "Usuario"}

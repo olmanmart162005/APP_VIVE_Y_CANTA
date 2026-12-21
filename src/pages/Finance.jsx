@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState, useCallback } from "react"
+import PestanasDeslizantes from "../components/fx/PestanasDeslizantes"
+import BusquedaDesplegable from "../components/fx/BusquedaDesplegable"
 import {
   TrendingUp, TrendingDown, FileText,
   PlusCircle, RefreshCw, Layers,
   X, Edit3, ChevronLeft, ChevronRight,
-  Search, AlertCircle, Loader2,
+  AlertCircle, Loader2,
 } from "lucide-react"
 import {
   LineChart, Line, CartesianGrid, XAxis, YAxis,
@@ -518,14 +520,7 @@ function Finance() {
             </h3>
 
             {/* Búsqueda */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl flex-1 min-w-[150px] max-w-[220px] bg-[var(--bg-muted)] border border-[var(--border-color)]">
-              <Search size={14} className="text-[var(--text-secondary)]" />
-              <input type="text" placeholder="Buscar..."
-                value={search} onChange={e => setSearch(e.target.value)}
-                style={{ background: "transparent", color: "var(--text-primary)", outline: "none", width: "100%" }}
-                className="text-xs font-semibold placeholder-[var(--text-muted)]" />
-              {search && <button onClick={() => setSearch("")}><X size={11} className="text-[var(--text-secondary)]" /></button>}
-            </div>
+            <BusquedaDesplegable valor={search} onChange={setSearch} placeholder="Buscar movimiento…" />
 
             {/* Filtros */}
             <select value={filterCaja} onChange={e => setFilterCaja(e.target.value)}
@@ -535,12 +530,12 @@ function Finance() {
               <option value="inversiones">Caja Inversiones</option>
             </select>
 
-            <select value={filterTipo} onChange={e => setFilterTipo(e.target.value)}
-              className="input-premium !w-auto !h-9 !py-1 text-xs">
-              <option value="todos">Todos</option>
-              <option value="ingreso">Ingresos</option>
-              <option value="gasto">Gastos</option>
-            </select>
+            <PestanasDeslizantes
+              etiqueta="Tipo de movimiento"
+              valor={filterTipo}
+              onChange={setFilterTipo}
+              opciones={[["todos", "Todos"], ["ingreso", "Ingresos"], ["gasto", "Gastos"]]}
+            />
 
             <select value={filterTiempo} onChange={e => setFilterTiempo(e.target.value)}
               className="input-premium !w-auto !h-9 !py-1 text-xs">
