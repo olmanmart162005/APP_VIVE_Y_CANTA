@@ -70,6 +70,15 @@ Deno.serve(async (req) => {
       throw new Error("Faltan campos obligatorios: nombre, usuario, rol o contraseña temporal.")
     }
 
+    const ROLES_VALIDOS = ["admin", "director", "secretaria", "tesorero", "integrante", "parroco"]
+    if (!ROLES_VALIDOS.includes(role)) {
+      throw new Error(`Rol no válido: "${role}".`)
+    }
+
+    if (!/^[a-z0-9._-]{3,40}$/.test(cleanUsuario)) {
+      throw new Error("El usuario solo puede tener letras, números, punto, guion o guion bajo (3 a 40 caracteres).")
+    }
+
     if (password.length < 8) {
       throw new Error("La contraseña temporal debe tener al menos 8 caracteres.")
     }
@@ -78,7 +87,7 @@ Deno.serve(async (req) => {
     const { data: existingUser } = await supabaseAdmin
       .from("profiles")
       .select("id")
-      .ilike("usuario", cleanUsuario)
+      .eq("usuario", cleanUsuario)
       .maybeSingle()
 
     if (existingUser) {
