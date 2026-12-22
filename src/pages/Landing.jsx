@@ -739,7 +739,8 @@ export default function Landing({ user }) {
             </Link>
           </div>
         </div>
-        <p className="vl-wrap vl-pie-legal">© {new Date().getFullYear()} Coro Vive y Canta. Hecho con fe en El Triunfo, Choluteca.</p>
+        <p className="vl-wrap vl-pie-legal">© {new Date().getFullYear()} Coro Vive y Canta. Todos los derechos reservados. Hecho con fe en El Triunfo, Choluteca.<br />
+          Sitio web hecho por <a href="https://om-studio-hn.vercel.app" target="_blank" rel="noopener noreferrer">OM Studio</a></p>
       </footer>
 
       {/* Barra de acción en móvil */}
