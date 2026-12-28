@@ -117,6 +117,7 @@ function HojaCantos() {
   const suggestionRefs = useRef({})
   const [textoLibre, setTextoLibre] = useState({})  // key → casilla marcada
   const [indice, setIndice] = useState([])
+  const [showForm, setShowForm] = useState(false)  // solo con Nueva Hoja, Editar o Duplicar
 
   const loadRecords = async () => {
     try {
@@ -341,6 +342,7 @@ function HojaCantos() {
 
       toast.success(editingId ? "Hoja actualizada" : "Hoja guardada")
       clearForm()
+      setShowForm(false)
       await loadRecords()
     } catch (error) {
       console.error(error)
@@ -378,6 +380,7 @@ function HojaCantos() {
     setFields(nextFields)
     setTextoLibre(Object.fromEntries(detailRows.filter((d) => d.numero_canto == null && d.texto_manual).map((d) => [d.tipo, true])))
     setSearchResults({})
+    setShowForm(true)
     setActiveTab("form")
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
@@ -409,6 +412,7 @@ function HojaCantos() {
     setFields(nextFields)
     setTextoLibre(Object.fromEntries(detailRows.filter((d) => d.numero_canto == null && d.texto_manual).map((d) => [d.tipo, true])))
     setSearchResults({})
+    setShowForm(true)
     setActiveTab("form")
     window.scrollTo({ top: 0, behavior: "smooth" })
     toast.success("Hoja cargada para duplicar. Presiona guardar para crear la copia.")
@@ -617,7 +621,7 @@ function HojaCantos() {
           <button
             onClick={() => {
               clearForm()
-              setActiveTab("form")
+              setShowForm(true)
             }}
             className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 cursor-pointer"
           >
@@ -628,7 +632,7 @@ function HojaCantos() {
       </div>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-5 mt-5">
-        {isCreateAllowed && (
+        {isCreateAllowed && showForm && (
           <section className="bg-[var(--bg-card)] rounded-[30px] p-4 sm:p-6 border border-[var(--border-color)] shadow-xl">
             <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[var(--border-color)] pb-4">
               <div>
@@ -808,7 +812,7 @@ function HojaCantos() {
                   </div>
 
                   <div className="mt-4 flex gap-2">
-                    <button type="button" onClick={clearForm} className="btn-secondary flex-1 py-3 text-xs cursor-pointer">
+                    <button type="button" onClick={() => { clearForm(); setShowForm(false) }} className="btn-secondary flex-1 py-3 text-xs cursor-pointer">
                       Cancelar
                     </button>
                     <button type="button" onClick={handleSave} disabled={saving} className="btn-primary flex-[2] py-3 text-xs cursor-pointer">
