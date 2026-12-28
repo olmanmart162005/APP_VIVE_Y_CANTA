@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom"
 import {
   LayoutDashboard,
   Music4,
+  BookOpen,
   CalendarDays,
   DollarSign,
   Users,
@@ -26,6 +27,7 @@ const MENU_CATEGORIES = [
     items: [
       { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
       { name: "Hoja de Cantos", path: "/hojas-cantos", icon: Music4 },
+      { name: "Cantoral", path: "/cantoral", icon: BookOpen },
       { name: "Actividades", path: "/activities", icon: CalendarDays },
       { name: "Avisos", path: "/notices", icon: Bell },
     ],

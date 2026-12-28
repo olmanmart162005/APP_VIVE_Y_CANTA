@@ -5,6 +5,7 @@ import { motion } from "framer-motion"
 import Avatar from "react-avatar"
 import {
   Bell,
+  BookOpen,
   CalendarDays,
   ChevronRight,
   DollarSign,
@@ -39,6 +40,7 @@ const GRUPOS = [
     items: [
       { to: "/dashboard", texto: "Panel principal", icono: LayoutDashboard, color: "#B8901F" },
       { to: "/hojas-cantos", texto: "Hoja de cantos", icono: Music4, color: "#AF52DE" },
+      { to: "/cantoral", texto: "Cantoral", icono: BookOpen, color: "#A2845E" },
       { to: "/activities", texto: "Actividades", icono: CalendarDays, color: "#FF9500" },
       { to: "/notices", texto: "Avisos", icono: Bell, color: "#FF3B30" },
     ],
@@ -61,7 +63,7 @@ const GRUPOS = [
   },
 ]
 
-const RUTAS_HOJA = ["/finance", "/notices", "/gallery", "/profile", "/settings", "/datos-pagina"]
+const RUTAS_HOJA = ["/cantoral", "/finance", "/notices", "/gallery", "/profile", "/settings", "/datos-pagina"]
 
 /** Barra inferior flotante de vidrio + hoja "Más" estilo iOS (solo móvil y tablet). */
 function BottomNav() {

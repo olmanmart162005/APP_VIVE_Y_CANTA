@@ -1,0 +1,222 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useSearchParams } from "react-router-dom"
+import { AArrowDown, AArrowUp, ArrowLeft, ChevronRight, Loader2, Search } from "lucide-react"
+import { supabase } from "../lib/supabase"
+
+const PAGINA = 500
+
+const normalizar = (texto = "") =>
+  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
+
+function filtrar(cantos, busqueda) {
+  const q = normalizar(busqueda)
+  if (!q) return cantos
+  // "25" o "5, 12, 80": solo esos números exactos
+  if (/^[\d\s,]+$/.test(q)) {
+    const numeros = new Set(q.split(/[\s,]+/).filter(Boolean).map(Number))
+    return cantos.filter((c) => numeros.has(c.numero))
+  }
+  const palabras = q.split(/\s+/)
+  return cantos.filter((c) => palabras.every((p) => c.indice.includes(p)))
+}
+
+function Letra({ markdown, tamano }) {
+  // Los "**" abren y cierran el coro, que suele ocupar varias líneas
+  let negrita = false
+  const estrofas = markdown
+    .replace(/\r/g, "")
+    .replace(/^# .*$/m, "")
+    .trim()
+    .split(/\n\s*\n/)
+    .filter(Boolean)
+    .map((estrofa) =>
+      estrofa.split("\n").map((linea) =>
+        linea.split("**").map((texto, k) => {
+          if (k > 0) negrita = !negrita
+          return { texto, negrita }
+        })
+      )
+    )
+
+  if (estrofas.length === 0) return <p className="text-[var(--text-muted)]">Este canto todavía no tiene letra.</p>
+
+  return (
+    <div className="break-words leading-relaxed text-[var(--text-primary)]" style={{ fontSize: tamano }}>
+      {estrofas.map((lineas, i) =>
+        lineas.length === 1 && lineas[0].map((p) => p.texto).join("").trim() === "---" ? (
+          <hr key={i} className="my-5 border-[var(--border-color)]" />
+        ) : (
+          <p key={i} className="mb-5">
+            {lineas.map((partes, j) => (
+              <span key={j} className="block">
+                {partes.map((p, k) => (
+                  <span key={k} style={{ fontWeight: p.negrita ? 700 : 400 }}>{p.texto}</span>
+                ))}
+              </span>
+            ))}
+          </p>
+        )
+      )}
+    </div>
+  )
+}
+
+function Cantoral() {
+  const [cantos, setCantos] = useState([])
+  const [estado, setEstado] = useState("cargando")
+  const [busqueda, setBusqueda] = useState("")
+  const [letra, setLetra] = useState({ numero: null, texto: "", error: false })
+  const [tamano, setTamano] = useState(18)
+  const [params, setParams] = useSearchParams()
+  const inicio = useRef(null)
+
+  const numeroAbierto = Number(params.get("canto")) || null
+  const abierto = cantos.find((c) => c.numero === numeroAbierto)
+
+  // Índice completo sin letras, para que cargue rápido en el celular
+  const cargar = useCallback(async () => {
+    setEstado("cargando")
+    const todos = []
+    for (let desde = 0; ; desde += PAGINA) {
+      const { data, error } = await supabase
+        .from("libro_cantos")
+        .select("numero, titulo, categoria, tono")
+        .order("numero")
+        .range(desde, desde + PAGINA - 1)
+      if (error) return setEstado("error")
+      todos.push(...data)
+      if (data.length < PAGINA) break
+    }
+    setCantos(todos.map((c) => ({ ...c, indice: normalizar(c.titulo) })))
+    setEstado("listo")
+  }, [])
+
+  useEffect(() => {
+    cargar()
+  }, [cargar])
+
+  // La letra se pide solo al abrir un canto
+  useEffect(() => {
+    if (!numeroAbierto) return
+    let vigente = true
+    inicio.current?.scrollIntoView()
+    setLetra({ numero: null, texto: "", error: false })
+    supabase
+      .from("libro_cantos")
+      .select("letra, letra_markdown")
+      .eq("numero", numeroAbierto)
+      .single()
+      .then(({ data, error }) => {
+        if (!vigente) return
+        setLetra({ numero: numeroAbierto, texto: data?.letra_markdown || data?.letra || "", error: Boolean(error) })
+      })
+    return () => {
+      vigente = false
+    }
+  }, [numeroAbierto])
+
+  const visibles = useMemo(() => filtrar(cantos, busqueda), [cantos, busqueda])
+
+  return (
+    <div ref={inicio} className="scroll-mt-24 min-h-screen bg-[var(--bg-app)] p-4 md:p-8 pb-32 text-[var(--text-primary)]">
+      {abierto ? (
+        <article className="mx-auto max-w-2xl">
+          <div className="flex items-center justify-between gap-2">
+            <button type="button" className="btn-secondary inline-flex items-center gap-2 cursor-pointer" onClick={() => setParams({})}>
+              <ArrowLeft size={18} aria-hidden="true" /> Volver
+            </button>
+            <div className="flex gap-2">
+              <button type="button" className="btn-secondary cursor-pointer" aria-label="Letra más pequeña"
+                onClick={() => setTamano((t) => Math.max(14, t - 2))}>
+                <AArrowDown size={20} aria-hidden="true" />
+              </button>
+              <button type="button" className="btn-secondary cursor-pointer" aria-label="Letra más grande"
+                onClick={() => setTamano((t) => Math.min(30, t + 2))}>
+                <AArrowUp size={20} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="card-premium mt-4 p-5 sm:p-8">
+            <p className="title-professional text-5xl font-bold text-gold">{abierto.numero}</p>
+            <h1 className="title-professional mt-1 text-2xl font-bold">{abierto.titulo}</h1>
+            {abierto.tono && <p className="mt-1 text-sm text-[var(--text-secondary)]">Tono: {abierto.tono}</p>}
+            <div className="mt-6">
+              {letra.numero !== abierto.numero ? (
+                <Loader2 className="animate-spin text-gold" size={24} aria-label="Cargando letra" />
+              ) : letra.error ? (
+                <p className="text-[var(--text-secondary)]">No se pudo cargar la letra. Volvé e intentá otra vez.</p>
+              ) : (
+                <Letra markdown={letra.texto} tamano={tamano} />
+              )}
+            </div>
+          </div>
+        </article>
+      ) : (
+        <div className="mx-auto max-w-3xl">
+          <div className="page-header-gold rounded-3xl px-5 py-5">
+            <h1 className="title-professional title-gold-black text-3xl tracking-tight">Cantoral</h1>
+            <p className="header-text-secondary text-sm mt-0.5">Buscá un canto por nombre o número</p>
+          </div>
+
+          <label className="relative mt-4 block">
+            <Search size={18} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+            <input
+              type="search"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder="Nombre o número (ej. 5, 12, 80)"
+              aria-label="Buscar canto por nombre o número"
+              style={{ paddingLeft: 44 }}
+              className="input-premium w-full border border-[var(--border-color)] py-3 pl-11 pr-4 text-base text-[var(--text-primary)] outline-none"
+            />
+          </label>
+
+          {estado === "cargando" && (
+            <div className="flex justify-center py-10">
+              <Loader2 className="animate-spin text-gold" size={26} aria-label="Cargando cantoral" />
+            </div>
+          )}
+          {estado === "error" && (
+            <div className="mt-6 space-y-3">
+              <p>No se pudo cargar el cantoral. Revisá tu conexión.</p>
+              <button type="button" className="btn-secondary cursor-pointer" onClick={cargar}>Reintentar</button>
+            </div>
+          )}
+
+          {estado === "listo" && (
+            <>
+              <p className="my-3 text-sm text-[var(--text-secondary)]" aria-live="polite">
+                {visibles.length} de {cantos.length} cantos
+              </p>
+              {visibles.length === 0 ? (
+                <p>No hay cantos con esa búsqueda. Probá con otra palabra o número.</p>
+              ) : (
+                <ul className="card-premium overflow-hidden divide-y divide-[var(--border-color)]">
+                  {visibles.map((c) => (
+                    <li key={c.numero} style={{ contentVisibility: "auto", containIntrinsicSize: "auto 68px" }}>
+                      <button
+                        type="button"
+                        onClick={() => setParams({ canto: c.numero })}
+                        className="flex min-h-[68px] w-full items-center gap-4 px-4 py-3 text-left cursor-pointer hover:bg-[var(--bg-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+                      >
+                        <span className="title-professional w-12 shrink-0 text-right text-xl font-bold tabular-nums text-gold">{c.numero}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold">{c.titulo}</span>
+                          {c.categoria && <span className="block text-sm text-[var(--text-secondary)]">{c.categoria}</span>}
+                        </span>
+                        <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[var(--text-muted)]" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default Cantoral
