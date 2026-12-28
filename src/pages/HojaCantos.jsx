@@ -23,29 +23,29 @@ import logoSrc from "../assets/logo.png"
 import { getCurrentUser } from "../services/authService"
 import { canDeleteCantos, canManageCantos } from "../services/permissions"
 import { supabase } from "../lib/supabase"
+import { cargarIndice, filtrarCantos } from "../lib/cantoral/indice"
 
-// type: "numeric" => solo acepta números, busca en libro_cantos, teclado numérico
-// type: "text"    => acepta texto libre, no busca en libro_cantos
+// Todas las secciones buscan por número o nombre; la casilla "Texto libre" permite escribir cualquier cosa
 const SECTION_CONFIG = [
-  { key: "entrada_1",     label: "Entrada 1",           type: "numeric" },
-  { key: "entrada_2",     label: "Entrada 2",           type: "numeric" },
-  { key: "ten_piedad",    label: "Ten Piedad",          type: "numeric" },
-  { key: "gloria",        label: "Gloria",              type: "numeric" },
-  { key: "salmo",         label: "Salmo",               type: "text"    },
-  { key: "aleluya",       label: "Aleluya",             type: "text"    },
-  { key: "oraciones",     label: "Oraciones",           type: "text"    },
-  { key: "ofertorio_1",   label: "Ofertorio 1",         type: "numeric" },
-  { key: "ofertorio_2",   label: "Ofertorio 2",         type: "numeric" },
-  { key: "santo",         label: "Santo",               type: "numeric" },
-  { key: "aclamacion",    label: "Aclamación",          type: "numeric" },
-  { key: "cordero",       label: "Cordero",             type: "numeric" },
-  { key: "comunion_1",    label: "Comunión 1",          type: "numeric" },
-  { key: "comunion_2",    label: "Comunión 2",          type: "numeric" },
-  { key: "comunion_3",    label: "Comunión 3",          type: "numeric" },
-  { key: "meditacion",    label: "Meditación",          type: "text"    },
-  { key: "accion_gracias",label: "Acción de Gracias",   type: "text"    },
-  { key: "salida_1",      label: "Salida 1",            type: "numeric" },
-  { key: "salida_2",      label: "Salida 2",            type: "numeric" },
+  { key: "entrada_1",     label: "Entrada 1" },
+  { key: "entrada_2",     label: "Entrada 2" },
+  { key: "ten_piedad",    label: "Ten Piedad" },
+  { key: "gloria",        label: "Gloria" },
+  { key: "salmo",         label: "Salmo" },
+  { key: "aleluya",       label: "Aleluya" },
+  { key: "oraciones",     label: "Oraciones" },
+  { key: "ofertorio_1",   label: "Ofertorio 1" },
+  { key: "ofertorio_2",   label: "Ofertorio 2" },
+  { key: "santo",         label: "Santo" },
+  { key: "aclamacion",    label: "Aclamación" },
+  { key: "cordero",       label: "Cordero" },
+  { key: "comunion_1",    label: "Comunión 1" },
+  { key: "comunion_2",    label: "Comunión 2" },
+  { key: "comunion_3",    label: "Comunión 3" },
+  { key: "meditacion",    label: "Meditación" },
+  { key: "accion_gracias",label: "Acción de Gracias" },
+  { key: "salida_1",      label: "Salida 1" },
+  { key: "salida_2",      label: "Salida 2" },
 ]
 
 const SECTION_MAP = Object.fromEntries(SECTION_CONFIG.map((s) => [s.key, s]))
@@ -115,6 +115,8 @@ function HojaCantos() {
   const [titleSuggestions, setTitleSuggestions] = useState({})  // key → [{numero, titulo}]
   const [activeSuggestionKey, setActiveSuggestionKey] = useState(null)
   const suggestionRefs = useRef({})
+  const [textoLibre, setTextoLibre] = useState({})  // key → casilla marcada
+  const [indice, setIndice] = useState([])
 
   const loadRecords = async () => {
     try {
@@ -166,6 +168,7 @@ function HojaCantos() {
       const profile = await getCurrentUser()
       setUser(profile)
       await loadRecords()
+      setIndice(await cargarIndice())
     } catch (error) {
       console.error(error)
     } finally {
@@ -187,126 +190,39 @@ function HojaCantos() {
     setFields(EMPTY_FORM)
     setSearchResults({})
     setSearching({})
+    setTextoLibre({})
+    setTitleSuggestions({})
     setActiveTab("form")
   }
 
-  // Handles field input.
-  //   • Numeric field + digits only  → busca por número en libro_cantos
-  //   • Numeric field + letras       → busca por título (autocomplete dropdown)
-  //   • Text field + texto           → texto libre
-  //   • Text field + digits          → busca por número
-  const handleFieldChange = async (key, value) => {
-    const sectionDef = SECTION_MAP[key]
-    const isNumericField = sectionDef?.type === "numeric"
+  // Con "Texto libre" se guarda tal cual; sin marcar, busca por número o por nombre
+  const handleFieldChange = (key, value, libre = textoLibre[key]) => {
+    setFields((prev) => ({ ...prev, [key]: value }))
+    const trimmed = value.trim()
+    let result = null
+    let suggestions = []
 
-    // Para campos numéricos permitimos letras mientras el usuario busca por nombre
-    const normalized = value
-    setFields((prev) => ({ ...prev, [key]: normalized }))
-
-    const trimmed = normalized.trim()
-
-    if (!trimmed) {
-      setSearchResults((prev)       => ({ ...prev, [key]: null }))
-      setTitleSuggestions((prev)    => ({ ...prev, [key]: [] }))
-      setActiveSuggestionKey(null)
-      setSearching((prev)           => ({ ...prev, [key]: false }))
-      return
+    if (trimmed && libre) {
+      result = { kind: "custom", value }
+    } else if (/^\d+$/.test(trimmed)) {
+      const exact = indice.find((c) => c.numero === Number(trimmed))
+      const matches = exact ? [exact] : indice.filter((c) => String(c.numero).startsWith(trimmed)).slice(0, 8)
+      result = matches.length
+        ? { kind: "found", value: trimmed, matches, firstTitle: matches[0].titulo }
+        : { kind: "not-found", value: trimmed }
+    } else if (trimmed) {
+      suggestions = filtrarCantos(indice, trimmed).slice(0, 8)
+      result = { kind: suggestions.length ? "title-search" : "not-found", value: trimmed }
     }
 
-    const isPurelyNumeric = /^\d+$/.test(trimmed)
+    setSearchResults((prev) => ({ ...prev, [key]: result }))
+    setTitleSuggestions((prev) => ({ ...prev, [key]: suggestions }))
+    setActiveSuggestionKey(suggestions.length ? key : null)
+  }
 
-    // ── Texto libre (campo tipo text, sin dígitos) ────────────────────────
-    if (!isNumericField && !isPurelyNumeric) {
-      setSearchResults((prev) => ({ ...prev, [key]: { kind: "custom", value: normalized } }))
-      setSearching((prev) => ({ ...prev, [key]: false }))
-      return
-    }
-
-    // ── Búsqueda por nombre (campo numérico, el usuario escribió letras) ──
-    if (isNumericField && !isPurelyNumeric) {
-      setSearching((prev) => ({ ...prev, [key]: true }))
-      setActiveSuggestionKey(key)
-      try {
-        const { data, error } = await supabase
-          .from("libro_cantos")
-          .select("numero,titulo,categoria")
-          .ilike("titulo", `%${trimmed}%`)
-          .order("numero", { ascending: true })
-          .limit(8)
-
-        if (error) throw error
-        setTitleSuggestions((prev) => ({ ...prev, [key]: data || [] }))
-        setSearchResults((prev) => ({
-          ...prev,
-          [key]: (data || []).length > 0
-            ? { kind: "title-search", value: trimmed }
-            : { kind: "not-found",   value: trimmed },
-        }))
-      } catch (err) {
-        console.error(err)
-        setTitleSuggestions((prev) => ({ ...prev, [key]: [] }))
-      } finally {
-        setSearching((prev) => ({ ...prev, [key]: false }))
-      }
-      return
-    }
-
-    // ── Búsqueda por número ───────────────────────────────────────────────
-    setTitleSuggestions((prev) => ({ ...prev, [key]: [] }))
-    setActiveSuggestionKey(null)
-    setSearching((prev) => ({ ...prev, [key]: true }))
-    const numericValue = Number(trimmed)
-
-    try {
-      const { data: exactMatch } = await supabase
-        .from("libro_cantos")
-        .select("numero,titulo,categoria,letra_markdown")
-        .eq("numero", numericValue)
-        .maybeSingle()
-
-      if (exactMatch) {
-        setSearchResults((prev) => ({
-          ...prev,
-          [key]: {
-            kind: "found",
-            value: trimmed,
-            matches: [exactMatch],
-            firstTitle: exactMatch.titulo || null,
-            category: exactMatch.categoria || null,
-            letra_markdown: exactMatch.letra_markdown || null,
-          },
-        }))
-        return
-      }
-
-      const { data: suggestionData, error: suggestionError } = await supabase
-        .from("libro_cantos")
-        .select("numero,titulo,categoria,letra_markdown")
-        .order("numero", { ascending: true })
-
-      if (suggestionError) throw suggestionError
-
-      const matches = (suggestionData || []).filter((item) => String(item.numero).startsWith(trimmed))
-      const bestMatch = matches[0] || null
-      const kind = matches.length ? "found" : "not-found"
-
-      setSearchResults((prev) => ({
-        ...prev,
-        [key]: {
-          kind,
-          value: trimmed,
-          matches,
-          firstTitle: bestMatch?.titulo || null,
-          category: bestMatch?.categoria || null,
-          letra_markdown: bestMatch?.letra_markdown || null,
-        },
-      }))
-    } catch (error) {
-      console.error(error)
-      setSearchResults((prev) => ({ ...prev, [key]: { kind: "not-found", value: normalized } }))
-    } finally {
-      setSearching((prev) => ({ ...prev, [key]: false }))
-    }
+  const toggleTextoLibre = (key, libre) => {
+    setTextoLibre((prev) => ({ ...prev, [key]: libre }))
+    handleFieldChange(key, "", libre)
   }
 
   // Seleccionar una sugerencia de título → rellenar con el número
@@ -389,6 +305,15 @@ function HojaCantos() {
       return
     }
 
+    const invalid = SECTION_CONFIG.find(({ key }) => {
+      const value = (fields[key] || "").trim()
+      return value && !textoLibre[key] && !indice.some((c) => String(c.numero) === value)
+    })
+    if (invalid) {
+      toast.error(`${invalid.label}: elegí un canto de la lista o marcá "Texto libre".`)
+      return
+    }
+
     setSaving(true)
 
     const payload = {
@@ -451,6 +376,7 @@ function HojaCantos() {
     })
 
     setFields(nextFields)
+    setTextoLibre(Object.fromEntries(detailRows.filter((d) => d.numero_canto == null && d.texto_manual).map((d) => [d.tipo, true])))
     setSearchResults({})
     setActiveTab("form")
     window.scrollTo({ top: 0, behavior: "smooth" })
@@ -481,6 +407,7 @@ function HojaCantos() {
     })
 
     setFields(nextFields)
+    setTextoLibre(Object.fromEntries(detailRows.filter((d) => d.numero_canto == null && d.texto_manual).map((d) => [d.tipo, true])))
     setSearchResults({})
     setActiveTab("form")
     window.scrollTo({ top: 0, behavior: "smooth" })
@@ -784,7 +711,7 @@ function HojaCantos() {
                     {SECTION_CONFIG.map((section) => {
                       const result       = searchResults[section.key]
                       const isSearching  = searching[section.key]
-                      const isNumericField = section.type === "numeric"
+                      const libre = Boolean(textoLibre[section.key])
                       const suggestions  = titleSuggestions[section.key] || []
                       const showDropdown = activeSuggestionKey === section.key && suggestions.length > 0
 
@@ -797,11 +724,10 @@ function HojaCantos() {
                           <div className="flex items-center gap-2">
                             <Music4 size={14} className="text-gold" />
                             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">{section.label}</span>
-                            {!isNumericField && (
-                              <span className="ml-auto rounded-full bg-[var(--bg-muted)] border border-[var(--border-color)] px-2 py-0.5 text-[9px] font-bold uppercase text-[var(--text-secondary)]">
-                                texto libre
-                              </span>
-                            )}
+                            <label className="ml-auto flex min-h-8 items-center gap-1.5 text-[11px] font-bold text-[var(--text-secondary)] cursor-pointer">
+                              <input type="checkbox" checked={libre} onChange={(e) => toggleTextoLibre(section.key, e.target.checked)} className="h-4 w-4 accent-[var(--gold)] cursor-pointer" />
+                              Texto libre
+                            </label>
                           </div>
 
                           {/* Input: número o nombre del canto */}
@@ -813,7 +739,7 @@ function HojaCantos() {
                               onFocus={() => {
                                 if (suggestions.length > 0) setActiveSuggestionKey(section.key)
                               }}
-                              placeholder={isNumericField ? "Nº o nombre del canto..." : "Texto libre o Nº de canto..."}
+                              placeholder={libre ? "Escribí lo que querás..." : "Nº o nombre del canto..."}
                               className="input-premium h-10 w-full"
                             />
                             {isSearching && (

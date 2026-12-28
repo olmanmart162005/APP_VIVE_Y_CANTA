@@ -1,24 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { AArrowDown, AArrowUp, ArrowLeft, ChevronRight, Loader2, Search } from "lucide-react"
+import { AArrowDown, AArrowUp, ArrowLeft, Bookmark, BookmarkCheck, ChevronRight, Download, Loader2, Search } from "lucide-react"
+import { toast } from "react-hot-toast"
 import { supabase } from "../lib/supabase"
-
-const PAGINA = 500
-
-const normalizar = (texto = "") =>
-  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
-
-function filtrar(cantos, busqueda) {
-  const q = normalizar(busqueda)
-  if (!q) return cantos
-  // "25" o "5, 12, 80": solo esos números exactos
-  if (/^[\d\s,]+$/.test(q)) {
-    const numeros = new Set(q.split(/[\s,]+/).filter(Boolean).map(Number))
-    return cantos.filter((c) => numeros.has(c.numero))
-  }
-  const palabras = q.split(/\s+/)
-  return cantos.filter((c) => palabras.every((p) => c.indice.includes(p)))
-}
+import { cargarIndice, filtrarCantos } from "../lib/cantoral/indice"
+import cantoralDocx from "../../CANTORAL LITÚRGICO.docx?url"
 
 function Letra({ markdown, tamano }) {
   // Los "**" abren y cierran el coro, que suele ocupar varias líneas
@@ -67,6 +53,9 @@ function Cantoral() {
   const [busqueda, setBusqueda] = useState("")
   const [letra, setLetra] = useState({ numero: null, texto: "", error: false })
   const [tamano, setTamano] = useState(18)
+  const [seleccion, setSeleccion] = useState(() => new Set())
+  const [soloMios, setSoloMios] = useState(false)
+  const [generando, setGenerando] = useState(false)
   const [params, setParams] = useSearchParams()
   const inicio = useRef(null)
 
@@ -76,20 +65,62 @@ function Cantoral() {
   // Índice completo sin letras, para que cargue rápido en el celular
   const cargar = useCallback(async () => {
     setEstado("cargando")
-    const todos = []
-    for (let desde = 0; ; desde += PAGINA) {
+    try {
+      setCantos(await cargarIndice())
+      setEstado("listo")
+    } catch (error) {
+      console.error(error)
+      setEstado("error")
+    }
+  }, [])
+
+  // La selección es personal: las reglas de la base solo devuelven la propia
+  useEffect(() => {
+    supabase
+      .from("cantoral_seleccion")
+      .select("numero")
+      .then(({ data, error }) => {
+        if (error) return toast.error("No se pudo cargar tu selección")
+        setSeleccion(new Set(data.map((f) => f.numero)))
+      })
+  }, [])
+
+  const alternar = async (numero) => {
+    const estaba = seleccion.has(numero)
+    const marcar = (poner) =>
+      setSeleccion((previa) => {
+        const nueva = new Set(previa)
+        if (poner) nueva.add(numero)
+        else nueva.delete(numero)
+        return nueva
+      })
+    marcar(!estaba)
+    const tabla = supabase.from("cantoral_seleccion")
+    const { error } = estaba ? await tabla.delete().eq("numero", numero) : await tabla.insert({ numero })
+    if (error) {
+      marcar(estaba)
+      toast.error("No se pudo guardar tu selección")
+    }
+  }
+
+  const descargarMios = async () => {
+    setGenerando(true)
+    try {
       const { data, error } = await supabase
         .from("libro_cantos")
-        .select("numero, titulo, categoria, tono")
+        .select("numero, titulo, letra, letra_markdown")
+        .in("numero", [...seleccion])
         .order("numero")
-        .range(desde, desde + PAGINA - 1)
-      if (error) return setEstado("error")
-      todos.push(...data)
-      if (data.length < PAGINA) break
+      if (error) throw error
+      const { descargarSeleccionPdf } = await import("../lib/cantoral/seleccionPdf")
+      descargarSeleccionPdf(data)
+    } catch (error) {
+      console.error(error)
+      toast.error("No se pudo generar el PDF")
+    } finally {
+      setGenerando(false)
     }
-    setCantos(todos.map((c) => ({ ...c, indice: normalizar(c.titulo) })))
-    setEstado("listo")
-  }, [])
+  }
 
   useEffect(() => {
     cargar()
@@ -115,7 +146,10 @@ function Cantoral() {
     }
   }, [numeroAbierto])
 
-  const visibles = useMemo(() => filtrar(cantos, busqueda), [cantos, busqueda])
+  const visibles = useMemo(
+    () => filtrarCantos(soloMios ? cantos.filter((c) => seleccion.has(c.numero)) : cantos, busqueda),
+    [cantos, busqueda, soloMios, seleccion]
+  )
 
   return (
     <div ref={inicio} className="scroll-mt-24 min-h-screen bg-[var(--bg-app)] p-4 md:p-8 pb-32 text-[var(--text-primary)]">
@@ -126,6 +160,11 @@ function Cantoral() {
               <ArrowLeft size={18} aria-hidden="true" /> Volver
             </button>
             <div className="flex gap-2">
+              <button type="button" className="btn-secondary cursor-pointer" aria-pressed={seleccion.has(abierto.numero)}
+                aria-label={seleccion.has(abierto.numero) ? "Quitar de mis cantos" : "Guardar en mis cantos"}
+                onClick={() => alternar(abierto.numero)}>
+                {seleccion.has(abierto.numero) ? <BookmarkCheck size={20} className="text-gold" /> : <Bookmark size={20} />}
+              </button>
               <button type="button" className="btn-secondary cursor-pointer" aria-label="Letra más pequeña"
                 onClick={() => setTamano((t) => Math.max(14, t - 2))}>
                 <AArrowDown size={20} aria-hidden="true" />
@@ -159,6 +198,25 @@ function Cantoral() {
             <p className="header-text-secondary text-sm mt-0.5">Buscá un canto por nombre o número</p>
           </div>
 
+          <a href={cantoralDocx} download="Cantoral Liturgico.docx" className="btn-secondary mt-4 inline-flex w-full items-center justify-center gap-2 sm:w-auto">
+            <Download size={18} aria-hidden="true" /> Descargar cantoral completo (Word)
+          </a>
+
+          <div className="mt-4 flex gap-2">
+            {[[false, "Todos"], [true, `Mis cantos (${seleccion.size})`]].map(([valor, texto]) => (
+              <button key={texto} type="button" aria-pressed={soloMios === valor} onClick={() => setSoloMios(valor)}
+                className={`${soloMios === valor ? "btn-primary" : "btn-secondary"} flex-1 cursor-pointer`}>
+                {texto}
+              </button>
+            ))}
+          </div>
+
+          {soloMios && seleccion.size > 0 && (
+            <button type="button" className="btn-secondary mt-3 inline-flex w-full items-center justify-center gap-2 cursor-pointer" onClick={descargarMios} disabled={generando}>
+              {generando ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />} Descargar mis cantos (PDF)
+            </button>
+          )}
+
           <label className="relative mt-4 block">
             <Search size={18} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
@@ -190,15 +248,19 @@ function Cantoral() {
                 {visibles.length} de {cantos.length} cantos
               </p>
               {visibles.length === 0 ? (
-                <p>No hay cantos con esa búsqueda. Probá con otra palabra o número.</p>
+                <p>
+                  {soloMios && seleccion.size === 0
+                    ? "Todavía no has guardado cantos. En Todos, tocá el marcador de los que querás."
+                    : "No hay cantos con esa búsqueda. Probá con otra palabra o número."}
+                </p>
               ) : (
                 <ul className="card-premium overflow-hidden divide-y divide-[var(--border-color)]">
                   {visibles.map((c) => (
-                    <li key={c.numero} style={{ contentVisibility: "auto", containIntrinsicSize: "auto 68px" }}>
+                    <li key={c.numero} className="flex items-center" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 68px" }}>
                       <button
                         type="button"
                         onClick={() => setParams({ canto: c.numero })}
-                        className="flex min-h-[68px] w-full items-center gap-4 px-4 py-3 text-left cursor-pointer hover:bg-[var(--bg-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+                        className="flex min-h-[68px] min-w-0 flex-1 items-center gap-4 px-4 py-3 text-left cursor-pointer hover:bg-[var(--bg-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
                       >
                         <span className="title-professional w-12 shrink-0 text-right text-xl font-bold tabular-nums text-gold">{c.numero}</span>
                         <span className="min-w-0 flex-1">
@@ -206,6 +268,11 @@ function Cantoral() {
                           {c.categoria && <span className="block text-sm text-[var(--text-secondary)]">{c.categoria}</span>}
                         </span>
                         <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[var(--text-muted)]" />
+                      </button>
+                      <button type="button" onClick={() => alternar(c.numero)} aria-pressed={seleccion.has(c.numero)}
+                        aria-label={`${seleccion.has(c.numero) ? "Quitar de" : "Guardar en"} mis cantos: ${c.numero}`}
+                        className="mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-xl cursor-pointer hover:bg-[var(--bg-muted)]">
+                        {seleccion.has(c.numero) ? <BookmarkCheck size={20} className="text-gold" /> : <Bookmark size={20} className="text-[var(--text-muted)]" />}
                       </button>
                     </li>
                   ))}
