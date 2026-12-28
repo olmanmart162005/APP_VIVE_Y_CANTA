@@ -217,7 +217,9 @@ function Cantoral() {
             </button>
           )}
 
-          <label className="relative mt-4 block">
+          {/* Fija debajo de la barra superior mientras se baja por la lista */}
+          <div className="sticky z-30 -mx-2 mt-2 bg-[var(--bg-app)] px-2 py-2" style={{ top: "calc(65px + env(safe-area-inset-top, 0px))" }}>
+          <label className="relative block">
             <Search size={18} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="search"
@@ -229,6 +231,7 @@ function Cantoral() {
               className="input-premium w-full border border-[var(--border-color)] py-3 pl-11 pr-4 text-base text-[var(--text-primary)] outline-none"
             />
           </label>
+          </div>
 
           {estado === "cargando" && (
             <div className="flex justify-center py-10">
